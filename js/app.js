@@ -471,7 +471,7 @@ const distTxt=(k,ar)=>{const m=dkm(ar||S.loc,P[k])*1000*1.3;return m<1000?Math.r
 const ampm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60,h12=h%12||12;return `${h<12?'오전':'오후'} ${h12}시${mi?' '+mi+'분':''}`};
 const tabOf=()=>{const i=S.i;if(i=='prog')return S.active?'reg':'home';return {home:'home',done:'home',theme:'home',reg:'reg',map:'reg',confirm:'reg',my:'my',mc:'my'}[i]};
 const nav=()=>{const a=tabOf(),go=S.active?(S.sel.length?'prog':'map'):S.sel.length?'map':'reg';   // v18.3: 담던 장소가 있으면 지도로 이어서   // v18.1: 모든 화면 같은 모양 — 가운데 큰 원 '코스'
- return `<nav class="nav nav2" aria-label="메인 메뉴"><button class="${a=='home'?'on':''}" data-go="home"${a=='home'?' aria-current="page"':''}>${IC.home}<span>홈</span></button><button class="big ${a=='reg'?'on':''}" data-go="${go}"${a=='reg'?' aria-current="page"':''}>${IC.route}<span>코스</span></button><button class="${a=='my'?'on':''}" data-go="my"${a=='my'?' aria-current="page"':''}>${IC.user}<span>마이페이지</span></button></nav>`};
+ return `<nav class="nav nav2" aria-label="메인 메뉴"><button class="${a=='home'?'on':''}" data-go="home"${a=='home'?' aria-current="page"':''}>${IC.home}<span>홈</span></button><button class="${a=='reg'?'on':''}" data-go="${go}"${a=='reg'?' aria-current="page"':''}>${IC.route}<span>코스</span></button><button class="${a=='my'?'on':''}" data-go="my"${a=='my'?' aria-current="page"':''}>${IC.user}<span>마이페이지</span></button></nav>`};
 const LOGO=(()=>{const R=10.5,C=2*Math.PI*R,fr=[.3,.24,.2];let acc=0;   // 숫자 0 = 코스가 채워지는 원형 타이머 (색은 코스 선택 순서 색, 남은 구간은 복귀 여유)
  const seg=fr.map((f,j)=>{const len=f*C,o=-acc;acc+=len;return `<circle cx="16" cy="16" r="${R}" stroke="${COL[j]}" stroke-dasharray="${len-1.6} ${C}" stroke-dashoffset="${o}"/>`}).join('');
  return `<svg class="lg0" viewBox="0 0 32 32" aria-hidden="true"><circle class="tk" cx="16" cy="16" r="${R}"/><g transform="rotate(-90 16 16)">${seg}</g></svg>`})();
@@ -682,7 +682,7 @@ const PIN='<svg viewBox="0 0 30 42" aria-hidden="true"><path class="bd" d="M15 1
 function kpin(k){
  const p=P[k],th=isTheme(),i=th?-1:S.sel.indexOf(k),on=i>=0,ok=th||on||fit(k),b=document.createElement('button');   // 주제 지도: 모든 핀 카테고리 색
  // v18.3: 다녀올 수 있는 곳(왕복 도보 4.5km/h + 체류 + 복귀 여유 ≤ 남은 대기시간) = 카테고리 색 / 못 다녀오는 곳 = 작고 흐린 회색 핀
- b.className='kp '+(on?'on':ok?'in':'out')+(S.focus===k?' f':'')+(S.favs.includes(k)?' fv':'');   // v21: 관심 공간 = 연핑크 핀
+ b.className='kp '+(on?'on':ok?'in':'out')+(S.focus===k?' f':'')+(S.favs.includes(k)?' kfv':'');   // v21: 관심 공간 = 연핑크 핀
  if(on)b.style.setProperty('--pc',colr(i));else if(ok)b.style.setProperty('--pc',CC[p.c]||'#6B7A99');
  b.dataset.n=p.n;b.dataset.focus=k;
  b.setAttribute('aria-label',p.c+' '+p.n+' 도보 '+tt(k)+'분'+(on?' 담음':ok?'':' 시간 안에 다녀올 수 없음')+(S.favs.includes(k)?' 관심 공간':''));
