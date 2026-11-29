@@ -1237,3 +1237,6 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 /* 관심 공간 핀: 연핑크 대신 각 장소 색을 옅게(투명도) 채움 */
 .kp.kfv path.bd{fill:var(--pc);fill-opacity:.3}
 .kp.kfv circle.in{fill:none}
+/* ===== v23: 관심 공간 핀 = 테두리만 하트 빨간색, 안쪽은 흰색 + 원래 아이콘 색 ===== */
+.kp.kfv path.bd{fill:#fff;fill-opacity:1;stroke:#F0384B}
+.kp.out.kfv{opacity:.9}
