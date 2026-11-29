@@ -212,7 +212,7 @@ S.user=(()=>{try{const v=JSON.parse(localStorage.getItem(AUTH));return v&&typeof
  *   로그아웃: 화면(메모리)에서만 지우고 저장소는 그대로 → 같은 계정으로 다시 로그인하면 그대로 다시 나옴
  *   장소가 아직 안 올라온 코스는 원본(_raw)을 그대로 보관 → 늦게 올라와도, 끝내 못 찾아도 저장된 내용이 지워지지 않음 */
 const FAVP='0cha:favs:',COURSEP='0cha:courses:';
-const acctKey=pre=>S.user?pre+(S.user.via||'id')+':'+encodeURIComponent(S.user.id):null;
+const acctKey=pre=>S.user?pre+(S.user.via||'id')+':'+encodeURIComponent(S.user.id):pre+'guest';   // v21: 로그인 전에 만든 코스도 'guest' 키에 저장 → 로그인하면 그 계정으로 옮김
 const pkey=p=>p.c+'|'+p.n+'|'+(+p.lat).toFixed(5)+'|'+(+p.lng).toFixed(5);
 const PIDX=new Map();   // 장소키 · 예전 키(카테고리|장소명) → 장소 ID
 function indexPlace(k){const p=P[k],a=pkey(p),b=p.c+'|'+p.n;if(!PIDX.has(a))PIDX.set(a,k);if(!PIDX.has(b))PIDX.set(b,k)}
@@ -246,6 +246,11 @@ function saveCourses(){const k=acctKey(COURSEP);if(!k)return;try{const s=JSON.st
 
 // 로그인 · 로그아웃 · 장소 받기 완료
 function loadAccount(){loadFavs();loadCourses()}
+// v21: 로그인 전(guest)에 저장한 코스·관심 공간을 방금 로그인한 계정으로 합치고 guest 저장소는 비움
+function mergeGuest(){const gc=readJSON(COURSEP+'guest'),gf=readJSON(FAVP+'guest');
+ if(Array.isArray(gc)&&gc.length){const have=new Set(S.courses.map(c=>c.id));gc.filter(r=>r&&Number.isFinite(r.id)&&Array.isArray(r.sel)&&r.sel.length&&!have.has(r.id)).forEach(r=>S.courses.push(hydrate(r)));saveCourses()}
+ if(Array.isArray(gf)&&gf.length){gf.filter(x=>typeof x=='string').forEach(x=>{const k=findKey(x);if(k>=0){if(!S.favs.includes(k))S.favs.push(k)}else if(!favMiss.includes(x))favMiss.push(x)});saveFavs()}
+ try{localStorage.removeItem(COURSEP+'guest');localStorage.removeItem(FAVP+'guest')}catch(e){}}
 function clearAccount(){S.favs=[];favMiss=[];S.courses=[];cLast=''}
 function checkFinal(){if(jsonDone&&apiDone&&!placesFinal){placesFinal=true;if(['my','mc'].includes(S.i))draw()}}
 function placesDone(){apiDone=true;checkFinal()}   // 비짓서울 API 코드가 받기를 마치면 호출 (성공·실패 상관없이)
@@ -677,10 +682,10 @@ const PIN='<svg viewBox="0 0 30 42" aria-hidden="true"><path class="bd" d="M15 1
 function kpin(k){
  const p=P[k],th=isTheme(),i=th?-1:S.sel.indexOf(k),on=i>=0,ok=th||on||fit(k),b=document.createElement('button');   // 주제 지도: 모든 핀 카테고리 색
  // v18.3: 다녀올 수 있는 곳(왕복 도보 4.5km/h + 체류 + 복귀 여유 ≤ 남은 대기시간) = 카테고리 색 / 못 다녀오는 곳 = 작고 흐린 회색 핀
- b.className='kp '+(on?'on':ok?'in':'out')+(S.focus===k?' f':'');
+ b.className='kp '+(on?'on':ok?'in':'out')+(S.focus===k?' f':'')+(S.favs.includes(k)?' fv':'');   // v21: 관심 공간 = 연핑크 핀
  if(on)b.style.setProperty('--pc',colr(i));else if(ok)b.style.setProperty('--pc',CC[p.c]||'#6B7A99');
  b.dataset.n=p.n;b.dataset.focus=k;
- b.setAttribute('aria-label',p.c+' '+p.n+' 도보 '+tt(k)+'분'+(on?' 담음':ok?'':' 시간 안에 다녀올 수 없음'));
+ b.setAttribute('aria-label',p.c+' '+p.n+' 도보 '+tt(k)+'분'+(on?' 담음':ok?'':' 시간 안에 다녀올 수 없음')+(S.favs.includes(k)?' 관심 공간':''));
  b.innerHTML=PIN+`<span class="pe">${ico(p.c)}</span>`+(on?`<i class="nb">${i+1}</i>`:'');
  b.addEventListener('click',e=>{e.stopPropagation();S.focus=S.focus===k?null:k;S.top=1;if(S.focus!=null&&S.sheetX!=='e')S.sheetX='e';draw()});   // 같은 핀을 다시 누르면 설명 닫기
  return b}
@@ -728,7 +733,7 @@ function mountKakaoMap(){
 // 장소 상세 (행을 누르면 아래로 펼침): 주소 · 전화 · 운영/휴무(공휴일 포함) · 도보 시간(참고)
 const vrow=(t,v)=>v?`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`:'';
 const dtl=k=>{const p=P[k],tel=safeTel(p.tel),fv=S.favs.includes(k),h=todayHrs(p),cl=p.c=='도서관'?p.closed:(p.closedTxt||''),ht=hoursText(p,h),sm=descLine(p);   // v18.2: 홈페이지 링크 삭제
- return `<div class="dti" role="region" aria-label="${esc(p.n)} 상세 정보">${sm?`<p class="dti-sum">${esc(sm)}</p>`:''}<dl class="inf"><div><dt>운영시간 안내</dt><dd>${ht?`<b>${esc(ht).split(' / ').join('<br>')}</b>`:''}${h.st&&!(ht&&h.st=='정보 없음')?`<span class="st ${h.c}">${esc(h.st)}</span>`:''}</dd></div>${vrow('기간',p.period)}${vrow('휴무',cl)}${vrow('이용요금',p.fee)}<div><dt>주소</dt><dd>${p.addr?esc(p.addr):'정보 없음'}</dd></div>${isTheme()?'':`<div><dt>도보</dt><dd>약 ${tt(k)}분</dd></div>`}<div><dt>전화</dt><dd>${tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'정보 없음'}</dd></div>${vrow('교통',p.subway)}${vrow('알아두세요',p.important)}${vrow('편의시설',p.access)}</dl><div class="acts"><a class="lk" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer">길찾기</a><button class="lk" data-fav="${k}" aria-pressed="${fv}">${fv?'♥ 관심 공간 저장됨':'♡ 관심 공간 저장'}</button></div></div>`};
+ return `<div class="dti" role="region" aria-label="${esc(p.n)} 상세 정보">${sm?`<p class="dti-sum">${esc(sm)}</p>`:''}<dl class="inf"><div><dt>운영시간 안내</dt><dd>${ht?`<b>${esc(ht).split(' / ').join('<br>')}</b>`:''}${h.st&&!(ht&&h.st=='정보 없음')?`<span class="st ${h.c}">${esc(h.st)}</span>`:''}</dd></div>${vrow('기간',p.period)}${vrow('휴무',cl)}${vrow('이용요금',p.fee)}<div><dt>주소</dt><dd>${p.addr?esc(p.addr):'정보 없음'}</dd></div>${isTheme()?'':`<div><dt>도보</dt><dd>약 ${tt(k)}분</dd></div>`}<div><dt>전화</dt><dd>${tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'정보 없음'}</dd></div>${vrow('교통',p.subway)}${vrow('알아두세요',p.important)}${vrow('편의시설',p.access)}</dl>${isTheme()?'':`<div class="acts"><a class="lk" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer">길찾기</a></div>`}</div>`};
 // v18.10 영업일 줄: 운영시간과 같은 내용(시간)이면 빼고 휴무만. 운영시간 정보가 없을 때 영업일에 시간이 있으면 운영시간 자리에 이미 표시됨
 const hasTime=v=>/\d{1,2}\s*:\s*\d{2}/.test(String(v||''));
 const nrm=v=>String(v||'').replace(/[\s~\-–·,/]/g,'');
@@ -776,7 +781,9 @@ const map=()=>{const c=cfm(),ed=editing();
 
 /* ---------- v19 주제 지도: 장소 담기 화면과 같은 지도 + 목록. 담기 버튼 없이 하트(관심 공간)만 ---------- */
 const isTheme=()=>S.i==='theme';
-const thRow=k=>`<div data-row="${k}" class="lrw${S.focus===k?' f':''}"><div class="lr2"><button class="lrn" data-focus="${k}" aria-expanded="${S.focus===k}">${cic(P[k].c)}<span class="tx"><b>${esc(P[k].n)}</b><span class="sub">${UI.pin}${esc(P[k].c)}${gu(P[k].addr)?'<i aria-hidden="true">•</i>'+esc(gu(P[k].addr)):''}</span></span></button>${heart(k)}</div>${S.focus===k?dtl(k):''}</div>`;
+const thRow=k=>`<div data-row="${k}" class="lrw${S.focus===k?' f':''}"><div class="lr2"><button class="lrn" data-focus="${k}" aria-expanded="${S.focus===k}">${cic(P[k].c)}<span class="tx"><b>${esc(P[k].n)}</b><span class="sub">${UI.pin}${esc(P[k].c)}${gu(P[k].addr)?'<i aria-hidden="true">•</i>'+esc(gu(P[k].addr)):''}</span></span></button><a class="hb mapb" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(P[k].n)} 카카오맵 길찾기">${MAPI}</a>${heart(k)}</div>${S.focus===k?dtl(k):''}</div>`;
+// v21 주제 지도 행의 길찾기 = 하트 옆 지도 아이콘
+const MAPI='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4.5 3.5 6.6v13l5.5-2.1 6 2.1 5.5-2.1v-13L15 6.6z"/><path d="M9 4.5v13M15 6.6v13"/></svg>';
 const thSheet=()=>{if(!P.length)return `<div class="hint">장소를 불러오는 중이에요…</div>`;const l=thKeys(curTheme());return l.length?`<div class="lcard">${l.map(thRow).join('')}</div>`:'<div class="hint">이 주제의 장소를 아직 불러오지 못했어요.</div>'};
 function fitTheme(){if(!KM.map)return;const l=thKeys(curTheme());if(!l.length)return;const b=new kakao.maps.LatLngBounds();l.forEach(k=>b.extend(kLL(P[k].lat,P[k].lng)));KM.map.setBounds(b)}
 const themeScr=()=>{const th=curTheme(),n=thKeys(th).length;
@@ -981,13 +988,13 @@ ${S.jerr?`<p class="lg-err" id="jgerr" role="alert">${esc(S.jerr)}</p>`:''}
 <p class="lg-bot">이미 회원이신가요?<button class="em" data-lnk="login">로그인${UI.chevS}</button></p></div>${toastH()}`;
 const SNS={apple:'Apple',google:'Google',naver:'네이버'};
 function signIn(id,via){
- S.user={id,via};S.lpw='';S.lerr='';loadAccount();   // 이 계정의 관심 공간 · 코스 불러오기
+ saveFavs();saveCourses();S.user={id,via};S.lpw='';S.lerr='';loadAccount();mergeGuest();   // 이 계정의 관심 공간 · 코스 불러오기
  try{if(S.lkeep)localStorage.setItem(AUTH,JSON.stringify(S.user));else localStorage.removeItem(AUTH)}catch(e){}
  S.i=S.after&&S.after!='login'?S.after:'home';S.after=null;
  toast(`${id}님, 환영해요`);draw()}
 function signOut(){
  saveFavs();saveCourses();   // 마지막 상태를 계정 저장소에 남긴 뒤
- S.user=null;S.lid='';S.lpw='';clearAccount();   // 화면에서만 지움 (다시 로그인하면 그대로 나옴)
+ S.user=null;S.lid='';S.lpw='';clearAccount();cLast=JSON.stringify([]);   // 화면에서만 지움 (다시 로그인하면 그대로 나옴)
  S.active=false;S.start=null;S.sel=[];S.stay={};S.focus=null;S.cid=null;S.editId=null;S.curId=null;S.fin=null;   // 진행·작성 중이던 코스도 정리
  S.nfired={};S.nlog=[];S.unread=0;S.nopen=false;S.rsheet=false;S.wadj=false;S.picked=false;S.wq='';S.sugg=[];S.res=[];S.rstat='';S.sgst='';S.seg='c';
  try{localStorage.removeItem(AUTH)}catch(e){}S.i='home';toast('로그아웃했어요')}
