@@ -1202,3 +1202,14 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
  -webkit-mask-composite:xor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 52'%3E%3Cpath d='M0 0C24 0 30 5 37 16C46 38 60 52 75 52S104 38 113 16C120 5 126 0 150 0Z'/%3E%3C/svg%3E") top center/150px 52px no-repeat exclude,linear-gradient(#000 0 0)}
 .nav.nav2 .big{width:54px;height:54px;margin:0 46px;gap:1px;font-size:11px;transform:translateY(-10px);box-shadow:0 8px 16px rgba(65,105,225,.32)}
 .nav.nav2 .big svg{width:22px;height:22px}
+
+/* ===== v18.10: 완료 화면 — 웨이팅 장소 · 오늘의 코스 왼쪽 정렬 ===== */
+.dn-rest{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:14px 16px;border-radius:20px;background:#fff;box-shadow:var(--sh)}
+.dn-ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--lb);color:var(--rb)}
+.dn-ic svg{width:20px;height:20px}
+.dn-rest>span:last-child{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dn-rest small{font-size:12.5px;color:var(--gb)}
+.dn-rest b{font-size:18px;font-weight:900;letter-spacing:-.5px;color:var(--nv);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcs.dcs-l li{justify-content:flex-start}
+.box h3.c{text-align:left}
+.sat h3.c,.sat .sub.c{text-align:center}
