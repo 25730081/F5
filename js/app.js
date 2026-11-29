@@ -727,7 +727,12 @@ function mountKakaoMap(){
 // 장소 상세 (행을 누르면 아래로 펼침): 주소 · 전화 · 운영/휴무(공휴일 포함) · 도보 시간(참고)
 const vrow=(t,v)=>v?`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`:'';
 const dtl=k=>{const p=P[k],tel=safeTel(p.tel),fv=S.favs.includes(k),h=todayHrs(p),cl=p.c=='도서관'?p.closed:(p.closedTxt||'');   // v18.2: 홈페이지 링크 삭제
- return `<div class="dti" role="region" aria-label="${esc(p.n)} 상세 정보"><dl class="inf"><div><dt>운영시간 안내</dt><dd>${h.t?`<b>${esc(h.t)}</b>`:''}${h.st?`<span class="st ${h.c}">${esc(h.st)}</span>`:''}</dd></div>${vrow('기간',p.period)}${vrow('영업일',[p.bizDays,cl?'휴무 '+cl:''].filter(Boolean).join(' · '))}${vrow('이용요금',p.fee)}<div><dt>주소</dt><dd>${p.addr?esc(p.addr):'정보 없음'}</dd></div><div><dt>도보</dt><dd>약 ${tt(k)}분</dd></div><div><dt>전화</dt><dd>${tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'정보 없음'}</dd></div>${vrow('교통',p.subway)}${vrow('알아두세요',p.important)}${vrow('편의시설',p.access)}${vrow('소개',descLine(p))}</dl><div class="acts"><a class="lk" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer">길찾기</a><button class="lk" data-fav="${k}" aria-pressed="${fv}">${fv?'♥ 관심 공간 저장됨':'♡ 관심 공간 저장'}</button></div></div>`};
+ return `<div class="dti" role="region" aria-label="${esc(p.n)} 상세 정보"><dl class="inf"><div><dt>운영시간 안내</dt><dd>${h.t?`<b>${esc(h.t)}</b>`:hasTime(p.bizDays)?`<b>${esc(p.bizDays)}</b>`:''}${h.st&&!(!h.t&&hasTime(p.bizDays)&&h.st=='정보 없음')?`<span class="st ${h.c}">${esc(h.st)}</span>`:''}</dd></div>${vrow('기간',p.period)}${bizRow(p,h,cl)}${vrow('이용요금',p.fee)}<div><dt>주소</dt><dd>${p.addr?esc(p.addr):'정보 없음'}</dd></div><div><dt>도보</dt><dd>약 ${tt(k)}분</dd></div><div><dt>전화</dt><dd>${tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'정보 없음'}</dd></div>${vrow('교통',p.subway)}${vrow('알아두세요',p.important)}${vrow('편의시설',p.access)}${vrow('소개',descLine(p))}</dl><div class="acts"><a class="lk" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer">길찾기</a><button class="lk" data-fav="${k}" aria-pressed="${fv}">${fv?'♥ 관심 공간 저장됨':'♡ 관심 공간 저장'}</button></div></div>`};
+// v18.10 영업일 줄: 운영시간과 같은 내용(시간)이면 빼고 휴무만. 운영시간 정보가 없을 때 영업일에 시간이 있으면 운영시간 자리에 이미 표시됨
+const hasTime=v=>/\d{1,2}\s*:\s*\d{2}/.test(String(v||''));
+const nrm=v=>String(v||'').replace(/[\s~\-–·,/]/g,'');
+const bizDup=(p,h)=>!!p.bizDays&&(hasTime(p.bizDays)||(h.t&&nrm(h.t).includes(nrm(p.bizDays))));
+const bizRow=(p,h,cl)=>{const bd=bizDup(p,h)?'':p.bizDays;return bd?vrow('영업일',[bd,cl?'휴무 '+cl:''].filter(Boolean).join(' · ')):vrow('휴무',cl)};
 // v18.1 소개 한 줄: 비짓서울 본문에 섞인 CSS 코드(.se-contents{…})를 지우고 첫 문장만. 한국어 소개가 없으면 분류 + 태그 단어로 한 줄 만듦
 const descLine=p=>{let d=String(p.desc||'').replace(/<style[\s\S]*?<\/style>/gi,' ');
  if(d.includes('{')||d.includes('}'))d=d.replace(/^[\s\S]*\}/,'').replace(/^[^가-힣]*$/,'');   // 마지막 } 까지는 CSS
@@ -862,13 +867,14 @@ ${S.wadj?`<div class="adj" role="group" aria-label="대기시간 조절"><button
 <h3 class="sec3">오늘의 코스</h3>
 <div data-cd="tl" data-cur="${cur}">${h}</div>
 <div class="pgact"><button class="obtn" data-go="map">${UI.plus}장소 더 담기</button><button class="endb" data-endc="1" aria-label="코스 종료하기">종료</button></div>`)};   // v18.7: 순서·체류 수정은 왼쪽 위 < 로
-const done=()=>{const F=S.fin||{n:0,use:0,rest:0,names:[],cid:null,wait:0};
- return frame(`${ttl('0차 완료','안내','코스가 마이페이지 \'내 코스\'에 보관됐어요. 언제든 다시 시작하거나 수정할 수 있어요.')}<p class="sub">남은 대기 시간을 알차게 보냈어요.</p>
-<div class="box"><div class="row stats"><div><span class="sub">방문</span><br><b>${F.n}곳</b></div><div><span class="sub">활용</span><br><b>${fm(F.use)}</b></div><div><span class="sub">복귀 여유</span><br><b>${fm(F.rest)}</b></div></div></div>
-<div class="box"><h3 class="c">오늘의 코스</h3>${F.names.length?`<ol class="dcs">${F.names.map((n,i)=>`<li><span class="dot" style="background:${colr(i)}">${i+1}</span><b>${esc(n)}</b></li>`).join('')}</ol>`:'<p class="sub">—</p>'}</div>
-<div class="box sat" role="group" aria-label="서비스 이용 만족도 조사"><h3 class="c">서비스 이용 만족도</h3><p class="sub c">0차 서비스는 어떠셨나요?</p><div class="satr"><button class="sbtn ${S.sat=='good'?'on':''}" data-sat="good" aria-pressed="${S.sat=='good'}">👍 좋아요</button><button class="sbtn ${S.sat=='bad'?'on':''}" data-sat="bad" aria-pressed="${S.sat=='bad'}">👎 별로에요</button></div>${S.sat?'<p class="sub c mt">의견 주셔서 감사해요. 더 좋은 0차를 만들게요.</p>':''}</div>
-<button class="btn g mt" data-share="1">코스 공유하기</button>`,
- `<button class="btn" data-go="my">내 코스 보러가기</button><button class="btn g mt" data-go="home">홈으로</button>`)};
+// v18.10 완료 화면: 제목 '0차 코스 완료' · 바로 아래 웨이팅 등록한 장소 · 오늘의 코스는 왼쪽 정렬 · 공유·하단 버튼 없음
+const done=()=>{const F=S.fin||{rest:'',n:0,use:0,rest2:0,names:[],cid:null,wait:0};
+ return frame(`${ttl('0차 코스 완료','안내','코스가 마이페이지 \'내 코스\'에 보관됐어요. 언제든 다시 시작하거나 수정할 수 있어요.')}
+${F.rest?`<div class="dn-rest"><span class="dn-ic">${UI.pin}</span><span><small>웨이팅 장소</small><b>${esc(F.rest)}</b></span></div>`:''}
+<p class="sub">남은 대기 시간을 알차게 보냈어요.</p>
+<div class="box"><div class="row stats"><div><span class="sub">방문</span><br><b>${F.n}곳</b></div><div><span class="sub">활용</span><br><b>${fm(F.use)}</b></div><div><span class="sub">복귀 여유</span><br><b>${fm(F.rest2??0)}</b></div></div></div>
+<div class="box"><h3 class="c">오늘의 코스</h3>${F.names.length?`<ol class="dcs dcs-l">${F.names.map((n,i)=>`<li><span class="dot" style="background:${colr(i)}">${i+1}</span><b>${esc(n)}</b></li>`).join('')}</ol>`:'<p class="sub">—</p>'}</div>
+<div class="box sat" role="group" aria-label="서비스 이용 만족도 조사"><h3 class="c">서비스 이용 만족도</h3><p class="sub c">0차 서비스는 어떠셨나요?</p><div class="satr"><button class="sbtn ${S.sat=='good'?'on':''}" data-sat="good" aria-pressed="${S.sat=='good'}">👍 좋아요</button><button class="sbtn ${S.sat=='bad'?'on':''}" data-sat="bad" aria-pressed="${S.sat=='bad'}">👎 별로에요</button></div>${S.sat?'<p class="sub c mt">의견 주셔서 감사해요. 더 좋은 0차를 만들게요.</p>':''}</div>`)};
 
 /* ---------- 마이페이지 ---------- */
 // 마이페이지: 코스를 원형 타이머로 표시 (선택 순서별 색 호 + 가운데 코스 소요 시간, 남은 구간은 복귀 여유)
@@ -995,7 +1001,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')closeTips()});
 // 대기시간이 모두 지나면 자동으로 코스 종료 → 완료 화면(만족도 조사)
 function finishCourse(msg){
  S.rsheet=false;S.wadj=false;S.nopen=false;if(S.editId!=null)saveCourse();
- S.fin={n:S.sel.length,use:Math.min(total(),S.wait),rest:Math.max(rem(),0),names:nm(S.sel),cid:S.curId,wait:S.wait};
+ S.fin={rest:S.rest,n:S.sel.length,use:Math.min(total(),S.wait),rest2:Math.max(rem(),0),names:nm(S.sel),cid:S.curId,wait:S.wait};
  S.active=false;S.start=null;S.nfired={};S.nlog=[];S.sat='';resetBuild();S.i='done';
  toast(msg||'대기시간이 끝나 코스를 종료했어요');draw()}
 document.addEventListener('click',e=>{
