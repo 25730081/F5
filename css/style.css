@@ -1224,3 +1224,9 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .th-sub{margin:-2px 0 10px 34px;font-size:13px;color:var(--gb)}
 /* v20 소개 한두 줄 – 상세 맨 위 전체 폭 */
 .dti-sum{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:var(--bl,#eef4ff);font-size:13.5px;line-height:1.55;color:#2b3344;word-break:keep-all}
+/* v21 관심 공간: 하트 빨간색으로 채움 · 지도 핀 안쪽 연핑크 · 주제 지도 행의 지도(길찾기) 아이콘 */
+.hb.on,.pp-hb.on svg{color:#F0384B}
+.kp.fv path.bd,.kp.fv circle.in{fill:#FFE1E8}
+.kp.out.fv{opacity:.85}
+.lr2 .mapb{color:#7D89A8;text-decoration:none;margin-right:-6px}
+.lr2 .mapb:active{color:var(--rb)}
