@@ -478,7 +478,7 @@ const tip=(k,t)=>`<span class="tipw"><button class="tipq ${k=='주의'?'warn':''
 const note=(k,t)=>`<div class="tb">${tip(k,t)}</div>`;                       // ? 만 우측 정렬
 const tbar=(back,k,t)=>`<div class="tb">${back}${tip(k,t)}</div>`;
 // 페이지 제목 행: [뒤로 <] 제목 ........ [추가 버튼] [?] — 모든 화면에서 제목과 ? 툴팁이 같은 행
-const ttl=(title,k,t,o)=>{o=o||{};return `<div class="tb th">${o.back||''}<h2>${title}</h2>${o.x||''}${tip(k,t)}</div>`};            // 왼쪽 < · 오른쪽 ?
+const ttl=(title,k,t,o)=>{o=o||{};return `<div class="tb th">${o.back||''}<h2>${title}</h2>${o.x||''}${k?tip(k,t):''}</div>`};   // v18.9: k 없으면 ? 툴팁 없음            // 왼쪽 < · 오른쪽 ?
 // 헤더 우측: 알림
 const BELLI='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 const bellBtn=()=>`<button class="bellb${S.nopen?' on':''}" data-bell="1" aria-expanded="${S.nopen}" aria-label="알림${S.unread?' · 새 알림 '+S.unread+'개':''}">${BELLI}${S.unread?`<i class="bdg">${S.unread>9?'9+':S.unread}</i>`:''}</button>`;
@@ -529,6 +529,7 @@ const list=()=>{const q=S.q.trim(),b=P.map((p,k)=>k).filter(k=>(!S.cats.length||
 const avail=fresh=>P.map((p,k)=>k).filter(inRad).filter(k=>fresh?cost(k)<=S.wait-BUF:(!S.sel.includes(k)&&fit(k))).length;
 const CARTI=on=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>${on?'<path d="m10 10.8 2 2 4-4"/>':''}</svg>`;   // 카트 아이콘 (담으면 체크 표시)
 // v18: 알약 버튼 (시안의 '길찾기' 자리) — 코스에 담기 / 담음 / 시간 부족
+// 알약 버튼 — 코스에 담기 / 담음 / 시간 부족 (v18.8: 장바구니 아이콘 → 원래 '담기' 버튼으로 되돌림)
 const addBtn=k=>{const on=S.sel.includes(k),ok=fit(k);return `<button class="addp ${on?'on':''}" data-tog="${k}" ${!on&&!ok?'disabled':''} aria-pressed="${on}" aria-label="${esc(P[k].n)} ${on?'담음, 누르면 빼기':ok?'코스에 담기':'시간 부족'}">${on?sv2('<path d="m5 12.5 4.5 4.5L19 7.5"/>',18,2.6):ok?UI.plane:''}<span>${on?'담음':ok?'담기':'시간 부족'}</span></button>`};
 const chain=c=>c.sel.map(k=>P[k].e).join(' → ');
 const title=c=>c.sel.map(k=>esc(P[k].n)).join(' → ');
@@ -643,12 +644,12 @@ function runSearch(){   // 엔터: 검색 결과 목록
 // 대기시간 입력 카드: 시계 아이콘 · −/+ 원형 버튼 · 빠른 선택(10분~3시간)
 const WCHIPS=[10,30,60,120,180];
 const regWait=()=>`<div class="wcard" role="group" aria-label="예상 대기 시간 입력"><span class="wc-ic" aria-hidden="true">${UI.clock.replace(/width="18" height="18"/,'width="46" height="46"')}<i>${UI.sparkle}</i></span><p class="wc-q">예상 대기 시간을 입력해주세요</p>
-<div class="wc-stp"><button class="wc-b" data-adj="-10" ${S.wait<=10?'disabled':''} aria-label="10분 줄이기">${UI.minus}</button><div class="wc-v" aria-live="polite">${fm(S.wait)}</div><button class="wc-b" data-adj="10" ${S.wait>=300?'disabled':''} aria-label="10분 늘리기">${UI.plus}</button></div>
+<div class="wc-stp"><button class="wc-b" data-adj="-5" ${S.wait<=10?'disabled':''} aria-label="5분 줄이기">${UI.minus}</button><div class="wc-v" aria-live="polite">${fm(S.wait)}</div><button class="wc-b" data-adj="5" ${S.wait>=300?'disabled':''} aria-label="5분 늘리기">${UI.plus}</button></div>
 <div class="wc-chips">${WCHIPS.map(m=>`<button class="${S.wait==m?'on':''}" data-wait="${m}" aria-pressed="${S.wait==m}">${fm(m)}</button>`).join('')}</div></div>`;
 const reg=()=>{const pk=S.picked||S.active,av=avail(true);
  let body,foot;
  if(!pk){   // 1) 웨이팅 장소 검색
-  body=`${ttl('웨이팅 장소','안내','웨이팅 중인 장소를 검색해 목록에서 눌러 선택하세요. 고르면 대기시간 입력이 나타나요.')}
+  body=`${ttl('웨이팅 장소')}
 <div class="srch2"><span class="s-ic">${UI.search}</span><input id="wq" type="search" enterkeyhint="search" placeholder="웨이팅 중인 장소 검색 (예: 성수 연무장길)" value="${esc(S.wq)}" autocomplete="off" aria-label="웨이팅 장소 검색"><button class="clr" data-wqclr="1" aria-label="검색어 지우기">${UI.x}</button></div>
 <div class="sgbox" id="sgbox" aria-live="polite">${sgHtml()}</div>
 <p class="rg-info">${UI.info}장소를 고르면 이 아래에 대기시간 입력이 나타나요.</p>
@@ -660,7 +661,7 @@ ${!nearSeoul()?'<p class="sub err c mt">서울 밖이에요. 지금은 서울 �
 <h3 class="sec3">대기시간 입력</h3>
 ${regWait()}
 <h3 class="sec3 lt">예상 대기 시간 안내</h3>
-<div class="eta" aria-live="polite"><span class="eta-ic">${UI.cal}</span><span class="eta-bar" aria-hidden="true"></span><span class="eta-tx"><b>${ampm(base()+S.wait)}</b><span>에 대기 완료 예정이에요 !</span></span></div>
+<div class="eta" aria-live="polite"><span class="eta-ic">${UI.cal}</span><span class="eta-bar" aria-hidden="true"></span><span class="eta-tx"><b>${ampm(base()+S.wait)}</b><span>대기 완료 예정이에요 !</span></span></div>
 <p class="rg-av${av?'':' err'}">${av?`${esc(S.area)} 기준 반경 약 ${radTxt()} 안에서 다녀올 수 있는 곳 <b>${av}곳</b>`:'대기시간이 짧아 다녀올 수 있는 곳이 없어요. 시간을 늘려보세요.'}</p>
 ${!nearSeoul()?'<p class="sub err c mt">서울 밖이에요. 지금은 서울 지역 장소만 있어요.</p>':''}`;
   foot=`<button class="btn" data-go="${S.active?(S.sel.length?'prog':'map'):'map'}">${S.active?'적용하고 돌아가기':'등록하기'}</button>`;
@@ -757,7 +758,7 @@ const map=()=>{const c=cfm(),ed=editing();
  if(KM.key!==mkey())KM.vb=null;   // 위치·대기시간이 바뀐 직후엔 예전 지도 범위를 쓰지 않음
  const sec=S.active?(S.sel.length?'<button class="btn g" data-go="prog">진행 화면으로</button>':'<button class="btn g" data-go="home">홈으로</button>'):ed?`<button class="btn g" data-cid="${S.editId}">코스 상세로</button>`:'';
  const main=`<button class="btn" id="cfm" data-go="confirm" ${c.d?'disabled':''}>${esc(sec&&!c.d?`코스 확인 (${S.sel.length}곳) →`:c.t)}</button>`;
- return frameM(`${tbar(mapBack(),'안내','핀을 눌러 장소를 보고 담기 버튼으로 코스에 담아보세요. 파란 핀은 대기시간 반경 안에서 다녀올 수 있는 곳이에요.')}${mapCats()}<div class="mapw"><div class="mapx" id="kmap"></div>${mapCtl()}</div>`,
+ return frameM(`${tbar(mapBack(),'안내','표시되지 않은 곳은 다녀올 수 없는 곳이에요. 하단 장소를 눌러 상세 정보를 확인하세요.')}${mapCats()}<div class="mapw"><div class="mapx" id="kmap"></div>${mapCtl()}</div>`,
 `${mapFlt()}
 <div id="sheetlist">${sheetList()}</div>`,
  S.sel.length?(sec?`<div class="duo">${main}${sec}</div>`:main):'')};   // 장소를 담기 전엔 하단 버튼 없음 → 카트로 담으면 '코스 확인'이 나타남
@@ -831,9 +832,10 @@ const tline=(sel,stm,ar,w,o)=>{o=o||{};let t=base();
 const BK={prog:'진행 화면',mc:'코스 상세',map:'지도'};
 const confirmScr=()=>{const [h]=tline(S.sel,S.stay,S.loc,null,{card:'all'}),r=rem(),ed=editing(),dis=r<0||!S.sel.length?'disabled':'',
  bf=(S.from=='prog'&&S.active)||(S.from=='mc'&&ed&&!S.active)?S.from:'map';
- return frame(`${ttl('오늘의 0차 코스','참고','⋮⋮로 순서를 바꾸고 체류 시간을 조절하세요. 이동시간은 도보 기준 참고값이에요.',{back:backBtn(bf,BK[bf]),})}${ringBar(`<button class="ibx rbx" data-go="map" aria-label="장소 더 담기 (지도)">${UI.plus}</button>`)}
+ return frame(`${ttl('오늘의 0차 코스','참고','⋮⋮로 순서를 바꾸고 체류 시간을 조절할 수 있어요. 이동시간은 도보 기준 참고값이에요.',{back:backBtn(bf,BK[bf]),})}${ringBar()}
 
 <div id="order">${S.sel.map((k,j)=>`<div class="pc2"><button class="dh" data-drag="${j}" aria-label="${esc(P[k].n)} 순서 변경 (끌어서 이동, 위·아래 방향키도 가능)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button><span class="dot" style="background:${colr(j)}">${j+1}</span>${cic(P[k].c)}<h3 class="nm">${esc(P[k].n)}</h3><div class="st"><button class="sb m" data-st="${k}:-10" ${stay(k)<=dstay()?'disabled':''} aria-label="체류 10분 줄이기">${UI.minus}</button><b>${stay(k)}분</b><button class="sb p" data-st="${k}:10" ${stay(k)>=240?'disabled':''} aria-label="체류 10분 늘리기">${UI.plus}</button></div>${S.sel.length>1?`<button class="rmx" data-rm="${k}" aria-label="${esc(P[k].n)} 빼기">${UI.x.replace(/width="22" height="22"/,'width="18" height="18"')}</button>`:''}</div>`).join('')||'<div class="box sub">담은 장소가 없어요</div>'}</div>
+<button class="addmore" data-go="map" aria-label="장소 더 담기 (지도)">${UI.plus}</button>
 ${h}<div class="rmb${r<0?' err':''}"><span class="rmb-ic">${UI.flag}</span><span>${r<0?`코스가 <b>${fm(-r)}</b> 초과됐어요 · 체류를 줄이거나 장소를 빼주세요`:`복귀 여유 <b>${fm(r)}</b>`}</span></div>`,
  S.active?`<button class="btn" data-apply="1" ${dis}>수정 완료 · 진행 화면으로</button>`
  :`<div class="ftr"><button class="btn" data-start="1" ${dis}>코스 시작하기</button><button class="btn g sv" data-later="1" ${S.sel.length?'':'disabled'} aria-label="코스 저장 (마이페이지 내 코스)" title="저장">${sv2('<path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-7-4.6-7 4.6V5a1.5 1.5 0 0 1 1.5-1.5z"/>',24,2)}</button></div>`)};   // v18.1: 저장 = 북마크 아이콘
@@ -848,7 +850,8 @@ const ringDash=()=>`${(Math.max(0,Math.min(1,remSec()/(S.wait*60||1)))*RC2).toFi
 const prog=()=>{
  if(!S.sel.length)return frame(`<h2>진행 중인 코스가 없어요</h2><div class="box sub c">지도에서 갈 곳을 담아 코스를 만들어보세요.</div>`,`<button class="btn" data-go="map">지도에서 코스 만들기</button>`);
  const [h]=tline(S.sel,S.stay,S.loc,null,{card:curIdx(),hollow:true}),b=banner(),si=stageInfo(),r=rem(),cur=curIdx(),ci=cur>=0?P[S.sel[cur]].c:null;
- return frame(`<section class="live2 ${b.c}" data-cd="hero" aria-label="진행 중인 웨이팅">
+ return frame(`<div class="tb pg-tb">${backBtn('confirm','순서·체류 수정')}</div>
+<section class="live2 ${b.c}" data-cd="hero" aria-label="진행 중인 웨이팅">
 <div class="lv-top"><span class="lv-rest">${esc(S.rest)} 웨이팅 중</span><button class="lv-adj" data-wadj="1" aria-expanded="${S.wadj}">대기시간 조정</button></div>
 ${S.wadj?`<div class="adj" role="group" aria-label="대기시간 조절"><button data-live="-10" aria-label="대기시간 10분 줄이기">−10분</button><span>대기시간</span><button data-live="10" aria-label="대기시간 10분 늘리기">+10분</button></div>`:''}
 <div class="lv-mid"><div class="lv-ring" role="timer" aria-label="남은 대기 시간"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="tr"/><circle cx="60" cy="60" r="50" class="ar" data-cd="ring" stroke-dasharray="${ringDash()}" transform="rotate(-90 60 60)"/></svg><div><small>남은 대기</small><b data-cd="cdn">${hms(remSec())}</b></div></div>
@@ -858,7 +861,7 @@ ${S.wadj?`<div class="adj" role="group" aria-label="대기시간 조절"><button
 <div class="bn ${b.c}" data-cd="banner" role="status" ${b.c=='ok'?'hidden':''}>${esc(b.t)}</div>
 <h3 class="sec3">오늘의 코스</h3>
 <div data-cd="tl" data-cur="${cur}">${h}</div>
-<div class="duo2"><button class="obtn" data-go="confirm">${UI.shoe}순서 · 체류 수정</button><button class="obtn" data-go="map">${UI.plus}장소 더 담기</button></div>`)};
+<div class="pgact"><button class="obtn" data-go="map">${UI.plus}장소 더 담기</button><button class="endb" data-endc="1" aria-label="코스 종료하기">종료</button></div>`)};   // v18.7: 순서·체류 수정은 왼쪽 위 < 로
 const done=()=>{const F=S.fin||{n:0,use:0,rest:0,names:[],cid:null,wait:0};
  return frame(`${ttl('0차 완료','안내','코스가 마이페이지 \'내 코스\'에 보관됐어요. 언제든 다시 시작하거나 수정할 수 있어요.')}<p class="sub">남은 대기 시간을 알차게 보냈어요.</p>
 <div class="box"><div class="row stats"><div><span class="sub">방문</span><br><b>${F.n}곳</b></div><div><span class="sub">활용</span><br><b>${fm(F.use)}</b></div><div><span class="sub">복귀 여유</span><br><b>${fm(F.rest)}</b></div></div></div>
@@ -899,8 +902,8 @@ ${S.fcatOpen?`<div class="catp"><div class="row cats" role="group" aria-label="�
 // v18 관심 공간 카드: [카테고리 색 네모 아이콘] 이름 / 📍 분류 · 간략 주소 ........ [휴지통]
 const favItem=k=>{const ad=shortAddr(P[k].addr),c=P[k].c;return `<div class="fv"><span class="fv-ic" style="--c:${CC[c]||'#E07B2E'}">${ico(c)}</span><div class="fv-tx"><h3>${esc(P[k].n)}</h3><p>${UI.pin}<span>${esc(c)}${ad?' · '+esc(ad):''}</span></p></div><button class="fv-del" data-fav="${k}" aria-label="${esc(P[k].n)} 관심 공간에서 삭제">${UI.trash}</button></div>`};
 const newCourse=()=>`<button class="cc3 new" data-go="reg" aria-label="새 코스 만들기 · 웨이팅 등록하기"><span class="nw" aria-hidden="true">${UI.plus.replace(/width="22" height="22"/,'width="34" height="34"')}</span><span class="cc3-info"><b class="cc3-t">새 코스 만들기</b><span class="cc3-m">웨이팅 등록하기</span></span><span class="cc3-go">${UI.chev}</span></button>`;
-const profile=()=>S.user?`<div class="prof"><span class="prof-av" aria-hidden="true">${IC.userF.replace(/width="22" height="22"/,'width="50" height="50"')}</span><div class="prof-tx"><b>${esc(S.user.id)}</b><span class="prof-lv">${UI.crown}일반 회원</span></div><button class="prof-lo" data-logout="1">로그아웃${UI.chev}</button></div>`:'';
-const my=()=>frame(`${ttl('마이페이지','안내','만든 코스와 하트(♡)로 저장한 공간을 모아봐요. 코스를 눌러 수정하거나 다시 시작할 수 있어요.')}<p class="mysub">내가 만든 코스와 저장한 공간</p>${profile()}<div class="seg2${S.seg=='f'?' f':''}" role="tablist"><button role="tab" aria-selected="${S.seg=='c'}" class="${S.seg=='c'?'on':''}" data-seg="c">내 코스 ${S.courses.length}</button><button role="tab" aria-selected="${S.seg=='f'}" class="${S.seg=='f'?'on':''}" data-seg="f">관심 공간 ${S.favs.length}</button></div>`+
+const profile=()=>S.user?`<div class="prof"><span class="prof-av" aria-hidden="true">${IC.userF.replace(/width="22" height="22"/,'width="50" height="50"')}</span><div class="prof-tx"><b>${esc(S.user.id)}</b></div><button class="prof-lo" data-logout="1">로그아웃${UI.chev}</button></div>`:'';
+const my=()=>frame(`${ttl('마이페이지')}<p class="mysub">내가 만든 코스와 저장한 공간</p>${profile()}<div class="seg2${S.seg=='f'?' f':''}" role="tablist"><button role="tab" aria-selected="${S.seg=='c'}" class="${S.seg=='c'?'on':''}" data-seg="c">내 코스 ${S.courses.length}</button><button role="tab" aria-selected="${S.seg=='f'}" class="${S.seg=='f'?'on':''}" data-seg="f">관심 공간 ${S.favs.length}</button></div>`+
 (S.seg=='c'?(S.courses.length?(S.courses.length>=3?cRow():'')+`<div class="clist"><div class="dc" id="cl">${clistHtml()}</div>${newCourse()}</div>`:`<div class="clist">${newCourse()}</div>`)   // 검색·기간·정렬은 코스가 3개 이상일 때만
 :(favMiss.length&&!placesFinal?`<p class="sub c mt">저장한 관심 공간 ${favMiss.length}곳을 불러오는 중이에요</p>`:'')+(S.favs.length?favRow()+(favList().length?favList().map(favItem).join(''):'<div class="box sub c">조건에 맞는 관심 공간이 없어요.<br>필터를 바꿔보세요.</div>'):'<div class="box sub c">지도 장소 목록의 ♡를 눌러 저장해보세요.</div>')));
 // 코스 상세: 하단은 '다시 시작(주) + 장소 바꾸기' 한 줄. 삭제는 자주 쓰지 않으므로 본문 맨 아래로
@@ -990,11 +993,11 @@ function loadCourse(c){S.sel=[...c.sel];S.stay={...c.stay};S.wait=c.wait;{const 
 const closeTips=keep=>document.querySelectorAll('.tipw.open').forEach(w=>{if(w===keep)return;w.classList.remove('open');const b=w.querySelector('[data-tip]');if(b)b.setAttribute('aria-expanded','false')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeTips()});
 // 대기시간이 모두 지나면 자동으로 코스 종료 → 완료 화면(만족도 조사)
-function finishCourse(){
+function finishCourse(msg){
  S.rsheet=false;S.wadj=false;S.nopen=false;if(S.editId!=null)saveCourse();
  S.fin={n:S.sel.length,use:Math.min(total(),S.wait),rest:Math.max(rem(),0),names:nm(S.sel),cid:S.curId,wait:S.wait};
  S.active=false;S.start=null;S.nfired={};S.nlog=[];S.sat='';resetBuild();S.i='done';
- toast('대기시간이 끝나 코스를 종료했어요');draw()}
+ toast(msg||'대기시간이 끝나 코스를 종료했어요');draw()}
 document.addEventListener('click',e=>{
  const tg=e.target.closest('[data-tip]'),tw=tg&&tg.closest('.tipw');closeTips(tw);   // ? 툴팁: 누르면 열고, 다시 누르거나 다른 곳을 누르면 닫음 (화면을 다시 그리지 않음)
  if(tg){const o=tw.classList.toggle('open');tg.setAttribute('aria-expanded',o);return}
@@ -1047,6 +1050,7 @@ document.addEventListener('click',e=>{
  else if(has('lnk')){if(d.lnk=='join'){S.i='join';S.jerr='';S.jpw='';S.jpw2=''}else if(d.lnk=='login'){S.i='login';S.lerr=''}else toast({id:'아이디 찾기',pw:'비밀번호 찾기'}[d.lnk]+'은(는) 준비 중이에요')}
  else if(has('sns')){signIn(SNS[d.sns]+' 사용자',d.sns);return}
  else if(has('logout'))signOut();
+ else if(has('endc')){if(!S.active)return;if(!confirm('코스를 지금 종료할까요?'))return;finishCourse('코스를 종료했어요');return}   // v18.7: 진행 중 코스 직접 종료
  else if(has('shh')){if(e.detail===0)setSheet(S.sheetX==='e'?'c':'e');return}   // 키보드(Enter·Space)로 시트 전환 (마우스·터치는 pointerup에서 처리)
  else if(has('repick')){if(S.active)return;S.picked=false;S.wq='';S.sugg=[];S.sgst='';clearRes();draw();const i=document.getElementById('wq');if(i)i.focus();return}   // v18: 선택한 장소 카드 → 다시 검색
  else if(has('wqclr')){S.wq='';S.sugg=[];S.sgst='';clearRes();PL.seq++;draw();const i=document.getElementById('wq');if(i)i.focus();return}   // 검색어 지우기(✕)
@@ -1058,7 +1062,11 @@ document.addEventListener('click',e=>{
   const c=S.courses.find(x=>x.id==+(d.redo??d.edit));if(!c)return;
   if(c._miss&&!placesFinal){toast('코스 장소를 아직 불러오는 중이에요. 잠시 후 다시 눌러주세요');draw();return}
   loadCourse(c);S.mback=null;S.i=has('edit')?'map':'confirm'}   // 시작 → 코스 확인 / 장소 바꾸기 → 지도
- else if(has('del')){if(!confirm('이 코스를 삭제할까요?'))return;S.courses=S.courses.filter(x=>x.id!=+d.del);S.i='my'}
+ else if(has('del')){const id=+d.del,live=S.active&&(S.curId==id||S.editId==id);   // v18.7: 진행 중인 코스면 진행도 함께 끝냄
+  if(!confirm(live?'진행 중인 코스예요. 삭제하면 진행도 함께 종료돼요. 삭제할까요?':'이 코스를 삭제할까요?'))return;
+  S.courses=S.courses.filter(x=>x.id!=id);
+  if(live){S.active=false;S.start=null;S.curId=null;S.nfired={};S.nlog=[];S.unread=0;S.rsheet=false;S.wadj=false;resetBuild();toast('진행 중이던 코스를 삭제하고 종료했어요')}
+  S.i='my'}
  else return;
  draw()});
 document.addEventListener('submit',async e=>{   // 로그인 / 회원가입 (엔터 또는 버튼) → 구글 시트(member) 연동
