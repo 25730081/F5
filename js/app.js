@@ -134,7 +134,7 @@ const ICP={
  쇼핑:'<path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
  체험관광:'<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
  미술관:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1.1-1.5-1.1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r=".9"/><circle cx="10.5" cy="7.2" r=".9"/><circle cx="15" cy="7.8" r=".9"/>',
- 박물관:'<path d="M4 9.5 12 4l8 5.5"/><path d="M5.5 9.5h13M7 12v6M12 12v6M17 12v6M4 20.5h16"/>',
+ 박물관:'<path d="M9 3.5h6M10 3.5v2.3C7.3 7.2 5.6 9.7 5.6 13c0 4 2.8 7 6.4 7.5 3.6-.5 6.4-3.5 6.4-7.5 0-3.3-1.7-5.8-4.4-7.2V3.5"/><path d="M6.3 11.5h11.4M6.6 15.5h10.8"/>',   // v23: 도자기(항아리) — 도서관 기둥 아이콘과 구분
  기타:'<circle cx="12" cy="12" r="5"/>'};
 const ico=c=>`<svg class="ic2" viewBox="0 0 24 24" aria-hidden="true">${ICP[c]||ICP.기타}</svg>`;
 const cb=c=>`<span class="cb" style="--c:${CC[c]||'#667085'}">${ico(c)}</span>`;   // 테두리 있는 장소 배지
@@ -383,14 +383,60 @@ function todayHrs(p){
   return t&&t.open?mk(t):{t:'',st:'정보 없음',c:''};
  }
  if(p.c=='공원')return{t:'상시 개방',st:'',c:''};
- if(p.hrsTxt)return{t:p.hrsTxt,st:'',c:''};   // 비짓서울 장소: 이용시간 원문(자유 텍스트) 그대로 표시
+ if(p.hrsTxt){const v=vsParse(p),o=vsState(p),d=new Date().getDay();return{t:p.hrsTxt,st:o===true?'영업중':o===false?(v.w[d].length?'영업 시간 아님':'오늘 휴무'):'',c:o===true?'ok':o===false&&!v.w[d].length?'err':''}}   // v23: 지금 영업 여부도 표시   // 비짓서울 장소: 이용시간 원문(자유 텍스트) 그대로 표시
  return{t:'',st:'정보 없음',c:''};
 }
+
+/* ---------- v23 비짓서울 장소(박물관·미술관·쇼핑·카페·체험관광) 영업 여부 ----------
+ * 이용시간 원문(hrsTxt) · 영업일(bizDays) · 휴무(closedTxt)를 읽어 지금 시각과 비교. 예)
+ *   '월~금, 일 09:30 ~ 17:30 / 토요일 09:30 ~ 21:00' · '[평일] 9:00 ~ 18:00 / [주말 및 공휴일] 9:30 ~ 17:30' · '11:30~다음날 02:00'
+ *   요일 없는 시간은 영업일(bizDays) 요일에 적용 · 하절기/동절기는 이번 달로 고름 · '※ 매월 마지막 수요일' 같은 예외 줄과 부속 시설 줄은 무시
+ *   휴무는 '매주 월요일' 처럼 매주 쉬는 요일만 반영 (첫째·마지막 주, 명절, 날짜 휴무는 판단하지 않음) */
+const DAYRX='[일월화수목금토]';
+function vsDays(t){   // 글 → 요일 번호 Set (0=일)
+ const set=new Set();if(!t)return set;
+ t=String(t).replace(/\([^)]*\)/g,' ').replace(/\d+\s*[월일주]/g,' ').replace(/[가-힣]*(공휴일|휴일|기념일|당일|명절|연휴)/g,' ');
+ if(/매일|연중/.test(t))[0,1,2,3,4,5,6].forEach(d=>set.add(d));
+ if(/평일/.test(t))[1,2,3,4,5].forEach(d=>set.add(d));
+ if(/주말/.test(t)){set.add(0);set.add(6)}
+ t=t.replace(new RegExp('(?<![가-힣])('+DAYRX+')(?:요[일알])?\\s*[~\\-–]\\s*('+DAYRX+')(?:요[일알])?(?![가-힣])','g'),(_,a,b)=>{let i=WD.indexOf(a);const e=WD.indexOf(b);for(let n=0;n<7;n++){set.add(i);if(i==e)break;i=(i+1)%7}return ' '});
+ t.replace(new RegExp('(?<![가-힣])('+DAYRX+')(?:요[일알])?(?![가-힣])','g'),(_,a)=>{set.add(WD.indexOf(a));return ' '});
+ return set}
+function vsParse(p){
+ if(p._vw!==undefined)return p._vw;
+ const raw=String(p.hrsTxt||(hasTime(p.bizDays)?p.bizDays:'')||'');
+ const w=Array(7).fill(null);let def=null,defSeason=false,any=false;
+ const mon=new Date().getMonth()+1,winter=mon>=11||mon<=2;
+ raw.split(/\s*[\/\n|]\s*/).forEach(seg0=>{
+  if(/^[※*]/.test(seg0.trim()))return;                                  // 예외 안내 줄
+  const season=/동절기|겨울/.test(seg0)?'w':/하절기|여름/.test(seg0)?'s':'';
+  if(season&&(season=='w')!==winter)return;                              // 이번 달에 해당하지 않는 계절
+  const seg=seg0.replace(/\([^)]*\)/g,' ');
+  const rr=[],rx=/(\d{1,2})\s*:\s*(\d{2})\s*[~\-–]\s*(?:다음\s*날|익일)?\s*(\d{1,2})\s*:\s*(\d{2})/g;let m,first=-1;
+  while((m=rx.exec(seg))){if(first<0)first=m.index;let o=+m[1]*60+ +m[2],c=+m[3]*60+ +m[4];if(c==0)c=1440;rr.push([o,c])}
+  if(!rr.length)return;any=true;
+  const days=vsDays(seg.slice(0,first));
+  if(days.size)days.forEach(d=>{w[d]=rr});
+  else if(!def||(season&&!defSeason)){def=rr;defSeason=!!season}          // 요일 없는 줄: 첫 줄(계절이 맞으면 그 줄)만 기본 시간
+ });
+ if(!any)return p._vw=null;
+ const biz=vsDays(hasTime(p.bizDays)?'':p.bizDays),cl=new Set();
+ String(p.closedTxt||'').split(/[,\/·\n]|및/).forEach(x=>{
+  if(/무휴|째|마지막|매[월달]|\d\s*주|번째|경우|1회|리뉴얼|공사|인스타|홈페이지|확인|상이|차이/.test(x))return;
+  vsDays(x.replace(/매주|휴무|휴관|휴점|정기|[-:]/g,' ')).forEach(d=>cl.add(d))});
+ const hasW=w.some(Boolean);
+ for(let d=0;d<7;d++){if(cl.has(d)){w[d]=[];continue}if(!w[d]&&def&&(!biz.size||biz.has(d))&&!(hasW&&!def))w[d]=def;if(!w[d])w[d]=[]}
+ return p._vw={w}}
+function vsState(p){
+ const v=vsParse(p);if(!v)return null;
+ const d=new Date().getDay(),y=(d+6)%7,n=clock();
+ if(v.w[y].some(([o,c])=>c<=o&&n<c))return true;                          // 어제 시작해 자정을 넘긴 영업
+ return v.w[d].some(([o,c])=>c>o?(n>=o&&n<c):(n>=o))}
 function openState(p){
  if(p.c=='공원')return true;
  if(p.c=='서점'&&'wk' in p)return bookState(p);
  if(typeof p.openNow=='boolean')return p.openNow;
- const h=p.hours;if(!h)return null;
+ const h=p.hours;if(!h)return (p.hrsTxt||p.bizDays)?vsState(p):null;
  if(libClosed(p))return false;
  const d=new Date().getDay(),t=h.open!=null?h:(d==0?h.holiday:d==6?h.saturday:h.weekday);
  const o=t&&mins(t.open),c=t&&mins(t.close);if(o==null||c==null)return null;
