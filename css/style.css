@@ -1213,3 +1213,12 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .dcs.dcs-l li{justify-content:flex-start}
 .box h3.c{text-align:left}
 .sat h3.c,.sat .sub.c{text-align:center}
+
+/* ===== v19: 홈 주제별 공간 추천 · 주제 지도 ===== */
+.ths+.ths{margin-top:6px}
+.ths .sec2{margin:26px 0 2px}
+.ths-s{margin:0 0 12px 14px;font-size:13px;color:var(--gb)}
+.pp-tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtop .tb.th{margin:0;min-height:44px}
+.mtop .tb.th h2{font-size:21px}
+.th-sub{margin:-2px 0 10px 34px;font-size:13px;color:var(--gb)}
