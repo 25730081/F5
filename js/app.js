@@ -155,8 +155,10 @@ const SOURCES=[
  // 박물관·미술관·쇼핑: 비짓서울 데이터를 미리 받아 둔 JSON (tools/visitseoul_json.html 로 생성 · {meta, DATA:[...]} 형식)
  {url:'data/seoul_museum.json',pick:vsRows,map:x=>({...x,c:'박물관',e:CE.박물관,lat:num(x.lat),lng:num(x.lng)})},
  {url:'data/seoul_gallery.json',pick:vsRows,map:x=>({...x,c:'미술관',e:CE.미술관,lat:num(x.lat),lng:num(x.lng)})},
- {url:'data/seoul_shopping.json',pick:vsRows,map:x=>({...x,c:'쇼핑',e:CE.쇼핑,lat:num(x.lat),lng:num(x.lng)})}];
- // 카페 · 체험관광(공예체험·전통체험)은 파일 맨 아래 비짓서울 API 코드가 직접 받아 addPlaces()로 추가
+ {url:'data/seoul_shopping.json',pick:vsRows,map:x=>({...x,c:'쇼핑',e:CE.쇼핑,lat:num(x.lat),lng:num(x.lng)})},
+ // v19: 카페 · 체험관광도 비짓서울 데이터를 미리 받아 둔 JSON 에서 읽음 (visitseoul_json_cafe_exp.html 로 생성) → 앱을 열 때 API를 기다리지 않음
+ {url:'data/seoul_cafe.json',pick:vsRows,map:x=>({...x,c:'카페',e:CE.카페,lat:num(x.lat),lng:num(x.lng)})},
+ {url:'data/seoul_experience.json',pick:vsRows,map:x=>({...x,c:'체험관광',e:CE.체험관광,lat:num(x.lat),lng:num(x.lng)})}];
 
 function addPlaces(list,fromJson){
  list.forEach(p=>{
@@ -191,7 +193,7 @@ function geo(k,R){
 /* ---------- 상태 + 저장 ---------- */
 const KEY='0cha:v2';
 const SAVED=(()=>{try{localStorage.removeItem(KEY)}catch(e){}return null})();   // 새로고침(F5)하면 저장값을 지우고 처음 상태(홈)로 시작
-const S={sheetX:'c',i:'home',from:'map',wait:120,cats:[],sel:[],stay:{},focus:null,view:'list',q:'',start:null,rest:'웨이팅 중인 식당',area:'성수동',loc:{lat:AREAS[0].lat,lng:AREAS[0].lng},fin:null,editId:null,active:false,curId:null,seg:'c',cid:null,sort:'near',onow:false,catOpen:false,favs:[],courses:[],toast:'',top:0,rsheet:false,fcats:[],fcatOpen:false,fonow:false,fsort:'def',wadj:false,mback:null,picked:false,wq:'',sugg:[],sgst:'',res:[],rstat:'',cand:null,swait:false,nopen:false,unread:0,nfired:{},nlog:[],hs:0,cq:'',cdate:'all',csort:'new',sat:'',user:null,after:null,lid:'',lpw:'',lkeep:true,lerr:'',lbusy:false,jid:'',jpw:'',jpw2:'',jerr:''};
+const S={theme:'heal',sheetX:'c',i:'home',from:'map',wait:120,cats:[],sel:[],stay:{},focus:null,view:'list',q:'',start:null,rest:'웨이팅 중인 식당',area:'성수동',loc:{lat:AREAS[0].lat,lng:AREAS[0].lng},fin:null,editId:null,active:false,curId:null,seg:'c',cid:null,sort:'near',onow:false,catOpen:false,favs:[],courses:[],toast:'',top:0,rsheet:false,fcats:[],fcatOpen:false,fonow:false,fsort:'def',wadj:false,mback:null,picked:false,wq:'',sugg:[],sgst:'',res:[],rstat:'',cand:null,swait:false,nopen:false,unread:0,nfired:{},nlog:[],hs:0,cq:'',cdate:'all',csort:'new',sat:'',user:null,after:null,lid:'',lpw:'',lkeep:true,lerr:'',lbusy:false,jid:'',jpw:'',jpw2:'',jerr:''};
 // 로그인: '로그인 상태 유지'를 켜면 새로고침해도 유지 (코스 저장값과 별도 키)
 const AUTH='0cha:auth';
 // 회원정보 저장소: 구글 시트(member) ← Apps Script 웹앱 (컬럼: userId | password(해시) | createdate)
@@ -465,7 +467,7 @@ const UI={
 const distTxt=(k,ar)=>{const m=dkm(ar||S.loc,P[k])*1000*1.3;return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km'};
 // 시각 표시: 오후 3시 30분
 const ampm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60,h12=h%12||12;return `${h<12?'오전':'오후'} ${h12}시${mi?' '+mi+'분':''}`};
-const tabOf=()=>{const i=S.i;if(i=='prog')return S.active?'reg':'home';return {home:'home',done:'home',reg:'reg',map:'reg',confirm:'reg',my:'my',mc:'my'}[i]};
+const tabOf=()=>{const i=S.i;if(i=='prog')return S.active?'reg':'home';return {home:'home',done:'home',theme:'home',reg:'reg',map:'reg',confirm:'reg',my:'my',mc:'my'}[i]};
 const nav=()=>{const a=tabOf(),go=S.active?(S.sel.length?'prog':'map'):S.sel.length?'map':'reg';   // v18.3: 담던 장소가 있으면 지도로 이어서   // v18.1: 모든 화면 같은 모양 — 가운데 큰 원 '코스'
  return `<nav class="nav nav2" aria-label="메인 메뉴"><button class="${a=='home'?'on':''}" data-go="home"${a=='home'?' aria-current="page"':''}>${IC.home}<span>홈</span></button><button class="big ${a=='reg'?'on':''}" data-go="${go}"${a=='reg'?' aria-current="page"':''}>${IC.route}<span>코스</span></button><button class="${a=='my'?'on':''}" data-go="my"${a=='my'?' aria-current="page"':''}>${IC.user}<span>마이페이지</span></button></nav>`};
 const LOGO=(()=>{const R=10.5,C=2*Math.PI*R,fr=[.3,.24,.2];let acc=0;   // 숫자 0 = 코스가 채워지는 원형 타이머 (색은 코스 선택 순서 색, 남은 구간은 복귀 여유)
@@ -521,7 +523,7 @@ const inView=k=>{const b=KM.vb,p=P[k];if(!b)return inRad(k);return p.lat>=b.s&&p
 const matchQ=k=>{const q=S.q.trim().toLowerCase();if(!q)return true;const p=P[k];return p.n.toLowerCase().includes(q)};   // 장소 이름만 검색
 const byDist=(a,b)=>tt(a)-tt(b);
 // 목록 = 지도에 보이는 핀과 같은 장소 (검색어가 있으면 범위와 상관없이 이름이 맞는 장소 전체)
-const list=()=>{const q=S.q.trim(),b=P.map((p,k)=>k).filter(k=>(!S.cats.length||S.cats.includes(P[k].c))&&matchQ(k)&&(q||inView(k))&&(!S.onow||isOpen(k)===true));
+const list=()=>{if(isTheme())return thKeys(curTheme());const q=S.q.trim(),b=P.map((p,k)=>k).filter(k=>(!S.cats.length||S.cats.includes(P[k].c))&&matchQ(k)&&(q||inView(k))&&(!S.onow||isOpen(k)===true));
  b.sort(byDist);
  if(S.sort=='def')b.sort((x,y)=>CAT_ORDER.indexOf(P[x].c)-CAT_ORDER.indexOf(P[y].c)||byDist(x,y));      // 기본순: 카테고리 순 → 가까운 순
  return [...b,...S.sel.filter(k=>!b.includes(k))]};
@@ -572,27 +574,28 @@ const HI={   // 홈 아이콘
  heart:on=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>`,
  pin:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
  walk:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.5-6.5L14 17v4M7.5 12l2.5-4.5h4l2.5 4M11.5 14.5 12 7.5"/></svg>'};
-// 인기 있는 공간: 웨이팅 기준 위치에서 가장 가까운 곳을 카테고리별 1곳씩 (최대 3곳) — 평점 데이터가 없어 '도보 N분'으로 표시
-const homePicks=()=>{const out=[];
- for(const c of ['카페','미술관','공원','서점','박물관','쇼핑','도서관','체험관광']){if(out.length>=3)break;
-  let b=-1,bw=1e9;P.forEach((p,k)=>{if(p.c!==c)return;const w=tt(k);if(w<bw){bw=w;b=k}});if(b>=0)out.push(b)}
- return out};
-const ppCard=k=>{const p=P[k],fv=S.favs.includes(k);
- return `<div class="pp"><button class="pp-b" data-hcat="${esc(p.c)}" aria-label="${esc(p.n)} · ${esc(p.c)} 둘러보기"><span class="pp-ph" style="--c:${CC[p.c]||'#4169E1'}">${ico(p.c)}</span><span class="pp-tx"><b>${UI.pin}${esc(p.n)}</b><span>${HI.walk}${tt(k)}분 · ${distTxt(k)}</span></span></button><button class="pp-hb${fv?' on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(p.n)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv)}</button></div>`};
-const RC=[{pop:'서점,공원|90',t:'서점 → 공원',n:2,c:['서점','공원']},{pop:'공원,카페|60',t:'공원 → 카페',n:2,c:['공원','카페']}];
-const rcCard=r=>{const w=+r.pop.split('|')[1];
- return `<button class="rc" data-pop="${r.pop}" aria-label="${r.t} 코스 · 웨이팅 ${fm(w)} 기준 · 이 코스로 시작"><span class="rc-ph" aria-hidden="true">${r.c.map(c=>`<i style="--c:${CC[c]}">${ico(c)}</i>`).join('')}</span><span class="rc-chip">${HI.clock.replace(/width="30" height="30"/,'width="18" height="18"')}${fm(w)} 남음</span><b class="rc-t">${r.t} 코스</b><span class="rc-m">${HI.pin}${r.n}곳<i aria-hidden="true"></i>도보</span><span class="rc-go" aria-hidden="true">${HI.arrow}</span></button>`};
-const home=()=>{const hs=HS[0],pk=homePicks();
+const THEMES=[   // v19 홈 주제 추천 (소개글·태그·알아두세요 키워드로 고른 장소 · [카테고리, 장소명])
+ {id:"heal",t:"도심속 힐링카페",s:"초록과 햇살 속에서 쉬어 가는 카페",p:[["카페","VIEW376"],["카페","카페 포레스트"],["카페","옥류헌릴렉스"],["카페","목로정원"],["카페","여기인가 (서촌카페)"],["카페","로우루프"],["카페","티비에이비"],["카페","어나더사이드"],["카페","OMOT 오므오트"],["카페","콜린"],["카페","북앤레스트"],["카페","지대방"],["카페","경인미술관 전통다원"],["카페","거울한옥 미러룸"],["카페","신이도가"],["카페","카페 트마리"],["카페","카페 뷰"],["카페","서촌다과방"],["카페","푸드떼"],["카페","스태픽스"],["카페","언뎁트 (Undebt)"],["카페","피크니크 선유도한옥점"],["카페","강변서재"],["카페","카페 폭포"],["카페","Ongoing"],["카페","카페 키이로"],["카페","무심"],["카페","환대커피워크"],["카페","수록곡 기록실"],["카페","신옛찻집"],["카페","갤러리소연카페"],["카페","마우스래빗"],["카페","라플루마앤보헤미안"],["카페","우드코티지"],["카페","빌라커피바 (Villa Coffee Bar)"],["카페","카페 거실"],["카페","하츠하우스"],["카페","계단집"],["카페","필담"],["카페","카페씨떼"],["카페","미나앤폴 (MINA & PAUL)"],["카페","아쿠아가든카페"],["체험관광","다락방"]]},
+ {id:"date",t:"가성비 데이트 장소",s:"무료·저렴하게 즐기는 서울 데이트",p:[["박물관","서울도시건축전시관"],["박물관","서울공예박물관"],["박물관","대한민국역사박물관"],["박물관","국립중앙박물관"],["박물관","국립고궁박물관"],["박물관","국립민속박물관"],["박물관","국립국악박물관"],["박물관","서울역사박물관"],["박물관","서울생활사박물관"],["박물관","한양도성박물관"],["박물관","청계천박물관"],["박물관","아름다운 차박물관"],["박물관","한국은행화폐박물관"],["박물관","청와대 사랑채"],["박물관","돈의문역사관"],["박물관","동대문역사관"],["박물관","동대문운동장기념관"],["박물관","배재학당역사박물관"],["박물관","서소문성지역사박물관"],["박물관","서울우리소리박물관"],["박물관","의학박물관 (구 대한의원)"],["박물관","호림박물관 (신사분관)"],["박물관","경희대학교 중앙박물관"],["박물관","경희대학교 자연사박물관"],["박물관","국립항공박물관"],["박물관","G밸리산업박물관"],["미술관","공근혜갤러리"],["미술관","서울시립미술관 (서소문본관)"],["미술관","서울시립 서서울미술관"],["미술관","서울시립 미술아카이브"],["미술관","아르코미술관"],["미술관","송은(SONGEUN)"],["미술관","갤러리 학고재"],["미술관","페이스갤러리 서울"],["미술관","경인미술관"],["미술관","김종영 미술관"],["미술관","겸재정선미술관"],["미술관","김달진미술자료박물관"],["미술관","서울대학교 미술관 MoA"],["미술관","삼세영"],["미술관","GALLERY J. ONE"],["미술관","THEO 띠오"],["체험관광","청계천 판잣집 체험관"],["체험관광","전통주갤러리"],["체험관광","전통공예체험관"],["체험관광","한식문화공간이음"],["체험관광","국궁전시관"],["체험관광","북촌문화센터"],["카페","제비다방"],["쇼핑","광장시장"],["쇼핑","서울풍물시장"],["쇼핑","독립문 영천시장"],["쇼핑","대림중앙시장"],["공원","북악산도시자연공원"]]},
+ {id:"pet",t:"애견 동반 플레이스 모음",s:"반려견과 함께 들를 수 있는 곳",p:[["카페","미나앤폴 (MINA & PAUL)"],["카페","듀이커피"],["카페","코타티 해방촌"],["카페","카페 상국"],["카페","히포 브런치하우스"],["카페","카페 포레스트"],["카페","빌라커피바 (Villa Coffee Bar)"],["카페","VIEW376"],["카페","포틀러"],["카페","도토리 용산점"],["카페","쎈느 Scene"],["카페","목로정원"],["카페","서촌다과방"],["카페","코페드팔레츠 cofe de palezze"],["카페","카페개뿔"],["카페","헤리티지 클럽 (Heritage Club)"],["카페","시노라 연희점"],["카페","앤트러사이트 연희점"],["카페","데케드"],["카페","트래버틴"],["카페","카페씨떼"],["카페","노치 성수 (Cafe noci)"],["쇼핑","유어마인드"],["쇼핑","포셋 연희"],["쇼핑","논픽션 한남"],["쇼핑","김해김 청담 플래그십"],["쇼핑","진저하우스"],["공원","보라매공원"],["공원","올림픽공원"],["공원","서울식물원"],["공원","훈련원근린공원"],["공원","손기정체육공원"],["공원","초안산생태공원"],["공원","독립근린공원"]]},
+ {id:"diy",t:"서울 DIY 공방 데이트",s:"둘이 함께 만드는 원데이 클래스",p:[["체험관광","세라듀 도자기공방"],["체험관광","포터림"],["체험관광","ONDO STUDIO"],["체험관광","설렘캔들"],["체험관광","레터링주얼리랩"],["체험관광","쌈지길 체험공방"],["체험관광","동림매듭공방"],["체험관광","전통공예체험관"],["체험관광","심화숙 한지공방"],["체험관광","전통혼례보공방"],["체험관광","북촌목공예공방"],["체험관광","북촌단청공방"],["체험관광","금박연"],["체험관광","리기태전통연공방"],["체험관광","이종남 자연염색연구소"],["체험관광","SEOUL CULTURE LOUNGE 서울컬쳐라운지"],["체험관광","서울김치문화체험관"],["체험관광","한식문화공간이음"],["체험관광","삼해소주가"],["체험관광","국궁전시관"],["체험관광","북촌문화센터"],["체험관광","사단법인 전통문화원"],["박물관","떡박물관"],["박물관","한상수자수박물관"],["박물관","북촌동양문화박물관"],["박물관","짚풀생활사박물관"],["박물관","아름다운 차박물관"],["카페","이색 카페 '티키룸'"],["쇼핑","새김소리"]]},
+ {id:"kid",t:"아이와 함께 여유로운 하루",s:"아이와 함께 놀고 배우는 곳",p:[["공원","어린이대공원"],["공원","서울대공원"],["공원","서울숲"],["공원","보라매공원"],["공원","월드컵공원"],["공원","중랑캠핑숲"],["공원","방화근린공원"],["공원","일자산근린공원"],["공원","샘말공원(관악산근린공원 샘말지구)"],["공원","서오능도시자연공원"],["공원","독립근린공원"],["공원","손기정체육공원"],["공원","사직근린공원"],["공원","갈산근린공원"],["공원","매헌시민의숲"],["공원","와우근린공원"],["공원","솔밭근린공원"],["공원","개운산근린공원"],["공원","고척근린공원"],["공원","허준공원"],["공원","효창근린공원"],["공원","명일근린공원"],["공원","배봉산근린공원"],["공원","오금근린공원"],["공원","용왕산근린공원"],["공원","삼청근린공원"],["공원","용마도시자연공원(사가정공원)"],["공원","율현공원"],["공원","달맞이근린공원"],["박물관","국립중앙박물관 어린이박물관"],["박물관","국립어린이민속박물관"],["박물관","서울백제어린이박물관"],["박물관","서대문자연사박물관"],["박물관","경찰박물관"],["박물관","한국은행화폐박물관"],["박물관","G밸리산업박물관"],["박물관","서울생활사박물관"],["박물관","국립고궁박물관"],["박물관","청계천박물관"],["박물관","롯데월드 민속박물관"],["박물관","서울공예박물관"],["미술관","마이아트뮤지엄 원그로브점"],["미술관","서울대학교 미술관 MoA"],["카페","이색 카페 '티키룸'"],["카페","도토리 용산점"],["카페","히포 브런치하우스"],["카페","아쿠아가든카페"],["카페","포틀러"],["카페","플레이독스"],["체험관광","다락방"],["쇼핑","동대문역 창신동 완구 도매 시장"],["쇼핑","제2롯데월드몰"],["쇼핑","코엑스몰"]]}];
+const thKeys=th=>{const o=[];th.p.forEach(([c,n])=>{const k=P.findIndex(p=>p.c===c&&p.n===n);if(k>=0&&!o.includes(k))o.push(k)});return o};   // 장소명 → 현재 장소 ID (데이터가 올라온 것만)
+const curTheme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
+const gu=a=>{const m=/([가-힣]+구)(?=\s|,|\(|$)/.exec(String(a||''));return m?m[1]:''};   // 한글 뒤에는 \b 가 안 먹어서 공백·괄호로 판단   // 주소에서 '○○구'
+// 홈 주제 카드: 사진 자리(카테고리 색) + 장소명 + 분류·구 + 하트. 누르면 주제 지도에서 그 장소를 펼쳐 보여줌
+const thCard=(th,k)=>{const p=P[k],fv=S.favs.includes(k);
+ return `<div class="pp"><button class="pp-b" data-thp="${th.id}:${k}" aria-label="${esc(p.n)} · ${esc(th.t)} 지도에서 보기"><span class="pp-ph" style="--c:${CC[p.c]||'#4169E1'}">${ico(p.c)}</span><span class="pp-tx"><b>${esc(p.n)}</b><span>${esc(p.c)}${gu(p.addr)?' · '+esc(gu(p.addr)):''}</span></span></button><button class="pp-hb${fv?' on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(p.n)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv)}</button></div>`};
+const thSec=th=>{const ks=thKeys(th);
+ return `<section class="ths" aria-label="${esc(th.t)}"><div class="sec2"><h3>${esc(th.t)}</h3><button class="more" data-theme="${th.id}" aria-label="${esc(th.t)} ${ks.length}곳 지도에서 모두 보기">더보기 ${HI.more}</button></div><p class="ths-s">${esc(th.s)}${ks.length?` · ${ks.length}곳`:''}</p>
+<div class="pps">${ks.length?ks.slice(0,3).map(k=>thCard(th,k)).join(''):'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>'}</div></section>`};
+const home=()=>{const hs=HS[0];   // v19: 추천 코스 · 인기 있는 공간 삭제 → 주제별 공간 추천 5개
  return frame(`<section class="hero2" aria-label="0차 소개">
 <div class="h2-art">${SWATCH}</div>
 <div class="h2-copy"><p class="h2-tag" data-hs="t">${hs.t}</p><h2 class="h2-h">웨이팅,<br>이제 <em>0차</em>로.</h2><p class="h2-s" data-hs="s">${hs.s}</p></div>
 <button class="cta2" data-go="reg"><span class="cta2-ic">${HI.clock}</span><span class="cta2-bar" aria-hidden="true"></span><span class="cta2-t">웨이팅 정보 등록하기</span><span class="cta2-go" aria-hidden="true">${HI.arrow}</span></button>
 </section>
-<div class="sec2"><h3>인기 있는 공간</h3><button class="more" data-go="reg">더보기 ${HI.more}</button></div>
-<div class="pps">${pk.length?pk.map(ppCard).join(''):'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>'}</div>
-<div class="sec2"><h3>추천 코스</h3><button class="more" data-go="reg">더보기 ${HI.more}</button></div>
-<div class="rcs">${RC.map(rcCard).join('')}</div>`)};
-
+${THEMES.map(thSec).join('')}`)};
 
 /* ---------- 등록 ---------- */
 /* ---------- 카카오지도 공통 ---------- */
@@ -675,7 +678,7 @@ let panNext=false;
 const mkey=()=>S.loc.lat+','+S.loc.lng+'|'+S.wait;
 const PIN='<svg viewBox="0 0 30 42" aria-hidden="true"><path class="bd" d="M15 1.2C7.4 1.2 1.2 7.3 1.2 14.9c0 10.2 13.8 25.9 13.8 25.9s13.8-15.7 13.8-25.9C28.8 7.3 22.6 1.2 15 1.2z"/><path class="hl" d="M6.2 11.5C7.4 6.9 11 4.4 15 4.4"/><circle class="in" cx="15" cy="15" r="9.6"/></svg>';
 function kpin(k){
- const p=P[k],i=S.sel.indexOf(k),on=i>=0,ok=on||fit(k),b=document.createElement('button');
+ const p=P[k],th=isTheme(),i=th?-1:S.sel.indexOf(k),on=i>=0,ok=th||on||fit(k),b=document.createElement('button');   // 주제 지도: 모든 핀 카테고리 색
  // v18.3: 다녀올 수 있는 곳(왕복 도보 4.5km/h + 체류 + 복귀 여유 ≤ 남은 대기시간) = 카테고리 색 / 못 다녀오는 곳 = 작고 흐린 회색 핀
  b.className='kp '+(on?'on':ok?'in':'out')+(S.focus===k?' f':'');
  if(on)b.style.setProperty('--pc',colr(i));else if(ok)b.style.setProperty('--pc',CC[p.c]||'#6B7A99');
@@ -689,13 +692,13 @@ function kLayers(){
  KM.ov.forEach(o=>o.setMap(null));KM.ov=[];
  if(KM.line){KM.line.setMap(null);KM.line=null}
  const c=kLL(S.loc.lat,S.loc.lng);
- if(S.sel.length){
+ if(S.sel.length&&!isTheme()){
   KM.line=new kakao.maps.Polyline({path:[c,...S.sel.map(k=>kLL(P[k].lat,P[k].lng)),c],strokeWeight:3,strokeColor:'#222',strokeOpacity:.8,strokeStyle:'shortdash'});
   KM.line.setMap(KM.map)}
  const add=(el,pos,z,ya)=>{const o=new kakao.maps.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:ya??1,zIndex:z,clickable:true});o.setMap(KM.map);KM.ov.push(o)};   // 핀 끝(아래 가운데)이 좌표
- list().forEach(k=>add(kpin(k),kLL(P[k].lat,P[k].lng),S.focus===k?9:S.sel.includes(k)?7:fit(k)?5:3));
+ list().forEach(k=>add(kpin(k),kLL(P[k].lat,P[k].lng),S.focus===k?9:isTheme()?5:S.sel.includes(k)?7:fit(k)?5:3));
  const me=document.createElement('div');me.className='kme';me.innerHTML='<i></i>';me.setAttribute('role','img');me.setAttribute('aria-label','웨이팅 장소');   // v18: 웨이팅 장소 = 파란 점 + 퍼지는 원
- add(me,c,20,.5);
+ if(!isTheme())add(me,c,20,.5);   // 주제 지도에는 웨이팅 장소 점 없음
 }
 function readView(){if(!KM.map)return;const b=KM.map.getBounds(),a=b.getSouthWest(),z=b.getNorthEast();KM.vb={s:a.getLat(),w:a.getLng(),n:z.getLat(),e:z.getLng()}}
 // 위치·대기시간이 바뀐 때: 반경(km)이 한눈에 들어오도록 확대/축소 (이후엔 사용자가 자유롭게 조절)
@@ -705,7 +708,7 @@ function fitRadius(){const r=RAD(),dLat=r/111.32,dLng=r/(111.32*Math.cos(S.loc.l
 function refreshMap(){
  if(!document.getElementById('kmap'))return;
  kLayers();const sl=document.getElementById('sheetlist'),ct=document.getElementById('cnt');
- if(sl)sl.innerHTML=sheetList();if(ct)ct.textContent=cntTxt();
+ if(sl)sl.innerHTML=isTheme()?thSheet():sheetList();if(ct)ct.textContent=cntTxt();
 }
 function mountKakaoMap(){
  const ph0=document.getElementById('kmap');if(!ph0)return;
@@ -718,7 +721,8 @@ function mountKakaoMap(){
    kakao.maps.event.addListener(KM.map,'idle',()=>{clearTimeout(KM.t);KM.t=setTimeout(()=>{if(!document.getElementById('kmap'))return;readView();refreshMap()},80)});
   }
   const keep=KM.map.getCenter();KM.map.relayout();KM.map.setCenter(keep);
-  if(KM.key!==mkey()){KM.key=mkey();fitRadius()}
+  const mk=isTheme()?'theme:'+curTheme().id:mkey();
+  if(KM.key!==mk){KM.key=mk;if(isTheme())fitTheme();else fitRadius()}
   readView();
   if(panNext&&S.focus!=null&&P[S.focus]){panNext=false;if(!inView(S.focus))KM.map.panTo(kLL(P[S.focus].lat,P[S.focus].lng))}   // 검색 결과가 화면 밖이면 그 장소로 이동
   refreshMap();
@@ -727,7 +731,7 @@ function mountKakaoMap(){
 // 장소 상세 (행을 누르면 아래로 펼침): 주소 · 전화 · 운영/휴무(공휴일 포함) · 도보 시간(참고)
 const vrow=(t,v)=>v?`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`:'';
 const dtl=k=>{const p=P[k],tel=safeTel(p.tel),fv=S.favs.includes(k),h=todayHrs(p),cl=p.c=='도서관'?p.closed:(p.closedTxt||'');   // v18.2: 홈페이지 링크 삭제
- return `<div class="dti" role="region" aria-label="${esc(p.n)} 상세 정보"><dl class="inf"><div><dt>운영시간 안내</dt><dd>${h.t?`<b>${esc(h.t)}</b>`:hasTime(p.bizDays)?`<b>${esc(p.bizDays)}</b>`:''}${h.st&&!(!h.t&&hasTime(p.bizDays)&&h.st=='정보 없음')?`<span class="st ${h.c}">${esc(h.st)}</span>`:''}</dd></div>${vrow('기간',p.period)}${bizRow(p,h,cl)}${vrow('이용요금',p.fee)}<div><dt>주소</dt><dd>${p.addr?esc(p.addr):'정보 없음'}</dd></div><div><dt>도보</dt><dd>약 ${tt(k)}분</dd></div><div><dt>전화</dt><dd>${tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'정보 없음'}</dd></div>${vrow('교통',p.subway)}${vrow('알아두세요',p.important)}${vrow('편의시설',p.access)}${vrow('소개',descLine(p))}</dl><div class="acts"><a class="lk" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer">길찾기</a><button class="lk" data-fav="${k}" aria-pressed="${fv}">${fv?'♥ 관심 공간 저장됨':'♡ 관심 공간 저장'}</button></div></div>`};
+ return `<div class="dti" role="region" aria-label="${esc(p.n)} 상세 정보"><dl class="inf"><div><dt>운영시간 안내</dt><dd>${h.t?`<b>${esc(h.t)}</b>`:hasTime(p.bizDays)?`<b>${esc(p.bizDays)}</b>`:''}${h.st&&!(!h.t&&hasTime(p.bizDays)&&h.st=='정보 없음')?`<span class="st ${h.c}">${esc(h.st)}</span>`:''}</dd></div>${vrow('기간',p.period)}${bizRow(p,h,cl)}${vrow('이용요금',p.fee)}<div><dt>주소</dt><dd>${p.addr?esc(p.addr):'정보 없음'}</dd></div>${isTheme()?'':`<div><dt>도보</dt><dd>약 ${tt(k)}분</dd></div>`}<div><dt>전화</dt><dd>${tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'정보 없음'}</dd></div>${vrow('교통',p.subway)}${vrow('알아두세요',p.important)}${vrow('편의시설',p.access)}${vrow('소개',descLine(p))}</dl><div class="acts"><a class="lk" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer">길찾기</a><button class="lk" data-fav="${k}" aria-pressed="${fv}">${fv?'♥ 관심 공간 저장됨':'♡ 관심 공간 저장'}</button></div></div>`};
 // v18.10 영업일 줄: 운영시간과 같은 내용(시간)이면 빼고 휴무만. 운영시간 정보가 없을 때 영업일에 시간이 있으면 운영시간 자리에 이미 표시됨
 const hasTime=v=>/\d{1,2}\s*:\s*\d{2}/.test(String(v||''));
 const nrm=v=>String(v||'').replace(/[\s~\-–·,/]/g,'');
@@ -767,6 +771,15 @@ const map=()=>{const c=cfm(),ed=editing();
 `${mapFlt()}
 <div id="sheetlist">${sheetList()}</div>`,
  S.sel.length?(sec?`<div class="duo">${main}${sec}</div>`:main):'')};   // 장소를 담기 전엔 하단 버튼 없음 → 카트로 담으면 '코스 확인'이 나타남
+
+/* ---------- v19 주제 지도: 장소 담기 화면과 같은 지도 + 목록. 담기 버튼 없이 하트(관심 공간)만 ---------- */
+const isTheme=()=>S.i==='theme';
+const thRow=k=>`<div data-row="${k}" class="lrw${S.focus===k?' f':''}"><div class="lr2"><button class="lrn" data-focus="${k}" aria-expanded="${S.focus===k}">${cic(P[k].c)}<span class="tx"><b>${esc(P[k].n)}</b><span class="sub">${UI.pin}${esc(P[k].c)}${gu(P[k].addr)?'<i aria-hidden="true">•</i>'+esc(gu(P[k].addr)):''}</span></span></button>${heart(k)}</div>${S.focus===k?dtl(k):''}</div>`;
+const thSheet=()=>{if(!P.length)return `<div class="hint">장소를 불러오는 중이에요…</div>`;const l=thKeys(curTheme());return l.length?`<div class="lcard">${l.map(thRow).join('')}</div>`:'<div class="hint">이 주제의 장소를 아직 불러오지 못했어요.</div>'};
+function fitTheme(){if(!KM.map)return;const l=thKeys(curTheme());if(!l.length)return;const b=new kakao.maps.LatLngBounds();l.forEach(k=>b.extend(kLL(P[k].lat,P[k].lng)));KM.map.setBounds(b)}
+const themeScr=()=>{const th=curTheme(),n=thKeys(th).length;
+ return frameM(`${ttl(esc(th.t),'','',{back:backBtn('home','홈')})}<p class="th-sub">${esc(th.s)} · ${n}곳</p><div class="mapw"><div class="mapx" id="kmap"></div><div class="mzoom" role="group" aria-label="지도 확대·축소"><button data-mzoom="-1" aria-label="지도 확대">${UI.plus}</button><button data-mzoom="1" aria-label="지도 축소">${UI.minus}</button></div><button class="mfab l" data-mme="1" aria-label="이 주제의 장소 모두 보기">${UI.me}</button></div>`,
+ `<div id="sheetlist">${thSheet()}</div>`,'')};
 
 /* ---------- 코스 확인 ---------- */
 // 코스 전체 길찾기 (웨이팅 장소 출발 → 담은 장소 경유 → 웨이팅 장소 복귀, 도보). 경로는 자동 입력됨
@@ -978,7 +991,7 @@ function signOut(){
  try{localStorage.removeItem(AUTH)}catch(e){}S.i='home';toast('로그아웃했어요')}
 
 /* ---------- 렌더 ---------- */
-const SC={home,reg,map,confirm:confirmScr,prog,done,my,mc,login,join:joinScr};
+const SC={home,reg,map,theme:themeScr,confirm:confirmScr,prog,done,my,mc,login,join:joinScr};
 let lastScr=null;
 function draw(){
  if(!S.user&&NEED_LOGIN.includes(S.i)){S.after=S.i;S.i='login';S.lerr=''}   // 로그인 전이면 로그인 화면으로 (로그인 후 원래 화면으로 이동)
@@ -986,10 +999,10 @@ function draw(){
  const keep=S.i===lastScr&&sc?sc.scrollTop:0,jump=S.top;          // 버튼을 눌러도 스크롤 위치 유지 (기존엔 맨 위로 튐)
  const mc0=S.i===lastScr&&root.querySelector('.mcats'),mcL=mc0?mc0.scrollLeft:0;   // 칩을 눌러도 가로 스크롤 위치 유지
  root.dataset.scr=S.i;   // 화면별 스타일 (홈 전용 디자인 등)
- root.innerHTML=SC[S.i]();if(S.i==='map')mountKakaoMap();
+ root.innerHTML=SC[S.i]();if(S.i==='map'||S.i==='theme')mountKakaoMap();
  {const mc=root.querySelector('.mcats');if(mc&&mcL)mc.scrollLeft=mcL}
  const n=root.querySelector('.body,.sheet,.lg');if(n)n.scrollTop=keep;
- if(S.i==='map'&&jump&&S.focus!=null){const r=root.querySelector('[data-row="'+S.focus+'"]');if(r)r.scrollIntoView({block:'nearest'})}
+ if((S.i==='map'||S.i==='theme')&&jump&&S.focus!=null){const r=root.querySelector('[data-row="'+S.focus+'"]');if(r)r.scrollIntoView({block:'nearest'})}
  if(S.i==='reg'&&S.swait){S.swait=false;const w=root.querySelector('#waitsec');if(w)w.scrollIntoView({block:'start',behavior:'smooth'})}   // 장소를 고르면 대기시간 입력이 보이게
  lastScr=S.i;S.top=0;save();saveCourses();
 }
@@ -1057,11 +1070,13 @@ document.addEventListener('click',e=>{
  else if(has('sns')){signIn(SNS[d.sns]+' 사용자',d.sns);return}
  else if(has('logout'))signOut();
  else if(has('endc')){if(!S.active)return;if(!confirm('코스를 지금 종료할까요?'))return;finishCourse('코스를 종료했어요');return}   // v18.7: 진행 중 코스 직접 종료
+ else if(has('theme')){S.theme=d.theme;S.focus=null;S.sheetX='c';S.top=0;S.i='theme'}   // v19 홈 '더보기' → 주제 지도
+ else if(has('thp')){const[id,k]=d.thp.split(':');S.theme=id;S.focus=+k;S.sheetX='e';S.top=1;panNext=true;S.i='theme'}   // 홈 주제 카드 → 그 장소를 펼친 주제 지도
  else if(has('shh')){if(e.detail===0)setSheet(S.sheetX==='e'?'c':'e');return}   // 키보드(Enter·Space)로 시트 전환 (마우스·터치는 pointerup에서 처리)
  else if(has('repick')){if(S.active)return;S.picked=false;S.wq='';S.sugg=[];S.sgst='';clearRes();draw();const i=document.getElementById('wq');if(i)i.focus();return}   // v18: 선택한 장소 카드 → 다시 검색
  else if(has('wqclr')){S.wq='';S.sugg=[];S.sgst='';clearRes();PL.seq++;draw();const i=document.getElementById('wq');if(i)i.focus();return}   // 검색어 지우기(✕)
  else if(has('mzoom')){if(KM.map)KM.map.setLevel(Math.min(14,Math.max(1,KM.map.getLevel()+ +d.mzoom)),{animate:true});return}   // 지도 확대·축소
- else if(has('mme')){if(KM.map){fitRadius()}return}   // 웨이팅 장소(반경 전체)로 이동
+ else if(has('mme')){if(KM.map){if(isTheme())fitTheme();else fitRadius()}return}   // 웨이팅 장소(반경 전체)로 이동
  else if(has('mroute')){if(!S.sel.length){toast('장소를 1곳 이상 담으면 코스 전체 길찾기를 열 수 있어요');draw();return}window.open(gUrl(),'_blank','noopener');return}
  else if(has('seg'))S.seg=d.seg;
  else if(has('redo')||has('edit')){if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}
@@ -1224,7 +1239,9 @@ setInterval(()=>{if(!S.active)return;if(S.start&&remSec()<=0){finishCourse();ret
   // 최상위 이름이 under, (선택) 두 번째 이름이 mid, 마지막 이름이 name 에 맞는 카테고리를 자동 선택 / not = 제외 / max = 최대 개수(최신순)
   // ※ 경로가 한글인지 영어인지 확실치 않아 둘 다 맞게 써둠. 콘솔의 '[비짓서울] 선택된 카테고리' 로그를 보고 조정
   const CULT = /문화관광|culture/i, EXH = /전시시설|exhibition/i, FEST = /축제|공연|행사|festival|event/i;
-  const PICK = [   // 카테고리 코드는 비짓서울 category/list 에서 확인한 값. 작은 카테고리부터 받아서 바로 뭔가 보이게 함
+  // v19: 카페·체험관광을 data/*.json 에서 읽으므로 API 호출 목록은 비워 둠. 다시 API로 받으려면 아래 주석 줄을 PICK 안으로 옮기고 SOURCES 의 두 JSON 줄을 지우세요
+  const PICK = [];
+  const PICK_API_OLD = [   // 카테고리 코드는 비짓서울 category/list 에서 확인한 값. 작은 카테고리부터 받아서 바로 뭔가 보이게 함
     // 박물관(Cr0q2v2)·미술관(Ct9t6m8)·쇼핑(전문매장·쇼핑몰/아울렛·전통시장·백화점)은 data/*.json 에서 읽음 (SOURCES 참고) · 마트/창고형(Ct1z4k9)은 안 씀
     { c: '체험관광', codes: ['Cq3m6s6', 'Cd0m9o0'], max: 500 },                               // Experience Programs > Craft Workshops(공예체험) · Traditional Experience(전통체험)
     { c: '카페', codes: ['Cx0t8m5'], max: 1000 },                                              // Cuisine > Cafes & Tea Shops
@@ -1321,7 +1338,7 @@ setInterval(()=>{if(!S.active)return;if(S.start&&remSec()<=0){finishCourse();ret
   const sigOf = p => p.codes.join(',') + (p.ver ? '#' + p.ver : '');
   const OLD_OK = new Set();   // sig 없이 저장된 예전 캐시는 쓰지 않음 (체험관광 코드가 바뀜)
   // JSON으로 옮긴 카테고리(미술관·박물관·쇼핑)의 예전 API 캐시는 지워서 저장 공간 확보
-  try { ['미술관', '박물관', '쇼핑', '전시회'].forEach(c => localStorage.removeItem(VS_CKEY + ':' + c)); } catch (e) {}
+  try { ['미술관', '박물관', '쇼핑', '전시회', '카페', '체험관광'].forEach(c => localStorage.removeItem(VS_CKEY + ':' + c)); } catch (e) {}   // v19: 카페·체험관광도 JSON 으로 옮김
   const readCache = p => { try { const v = JSON.parse(localStorage.getItem(ckey(p.c))); if (!v || Date.now() - v.t >= TTL || !Array.isArray(v.places)) return null; if (v.sig ? v.sig !== sigOf(p) : !OLD_OK.has(p.c)) return null; return { places: v.places, done: Array.isArray(v.done) ? v.done : [], complete: v.complete !== false }; } catch (e) { return null; } };
   const writeCache = (p, places, done, complete) => { try { localStorage.setItem(ckey(p.c), JSON.stringify({ t: Date.now(), sig: sigOf(p), places, done, complete })); } catch (e) { /* 용량 초과면 캐시 생략 */ } };
 
