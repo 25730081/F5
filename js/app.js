@@ -666,7 +666,14 @@ const home=()=>{const hs=HS[0],on=wrOn();   // v19: 추천 코스 · 인기 있�
 ${copy}
 ${cta}
 </section>
-${on?'<p class="ths-lead">기다리는 동안 이런 공간은 어때요?</p>':''}${THEMES.map(thSec).join('')}`)};
+${on?nearSec():THEMES.map(thSec).join('')}`)};
+// A 홈: 웨이팅 장소 주변에서 대기시간 안에 다녀올 수 있는 곳 (가까운 순 · 주제 구분 없음)
+const nearKeys=()=>{const w=S.wr.w;return P.map((p,k)=>k).filter(k=>dkm(S.loc,P[k])<=3).map(k=>[k,ttx(k)]).filter(([k,t])=>t*2+dstay(w)<=w-BUF).sort((a,b)=>a[1]-b[1]).slice(0,12)};
+const nearCard=([k,t])=>{const p=P[k],fv=S.favs.includes(k),im=pimg(k);
+ return `<div class="pp"><button class="pp-b" data-hpl="${k}" aria-label="${esc(p.n)} · 도보 ${t}분 · 지도에서 보기"><span class="pp-ph" style="--c:${CC[p.c]||'#4169E1'}">${ico(p.c)}</span>${im?`<img class="pp-img" src="images/${im}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="pp-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · 도보 ${t}분</span></span></button><button class="pp-hb${fv?' on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(p.n)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv)}</button></div>`};
+const nearSec=()=>{const l=P.length?nearKeys():[];
+ return `<section class="ths nr" aria-label="기다리는 동안 갈 만한 곳"><h3 class="nr-h">기다리는 동안 어디 갈까?</h3><p class="nr-s"><b>${esc(S.wr.n)}</b> 주변에서 갈 만한 곳이에요.</p>
+<div class="pps">${!P.length?'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>':l.length?l.map(nearCard).join(''):''}</div>${P.length&&!l.length?'<div class="box sub c">대기시간 안에 다녀올 수 있는 곳이 아직 없어요.</div>':''}</section>`};
 
 /* ---------- 등록 ---------- */
 /* ---------- 카카오지도 공통 ---------- */
@@ -940,8 +947,7 @@ const ringDash=()=>`${(Math.max(0,Math.min(1,remSec()/(S.wait*60||1)))*RC2).toFi
 const prog=()=>{
  if(!S.sel.length)return frame(`<h2>진행 중인 코스가 없어요</h2><div class="box sub c">지도에서 갈 곳을 담아 코스를 만들어보세요.</div>`,`<button class="btn" data-go="map">지도에서 코스 만들기</button>`);
  const [h]=tline(S.sel,S.stay,S.loc,null,{card:curIdx(),hollow:true}),b=banner(),si=stageInfo(),r=rem(),cur=curIdx(),ci=cur>=0?P[S.sel[cur]].c:null;
- return frame(`<div class="tb pg-tb">${backBtn('confirm','순서·체류 수정')}</div>
-<section class="live2 ${b.c}" data-cd="hero" aria-label="진행 중인 웨이팅">
+ return frame(`<section class="live2 ${b.c}" data-cd="hero" aria-label="진행 중인 웨이팅">
 <div class="lv-top"><span class="lv-rest">${esc(S.rest)} 웨이팅 중</span><button class="lv-adj" data-wadj="1" aria-expanded="${S.wadj}">대기시간 조정</button></div>
 ${S.wadj?`<div class="adj" role="group" aria-label="대기시간 조절"><button data-live="-10" aria-label="대기시간 10분 줄이기">−10분</button><span>대기시간</span><button data-live="10" aria-label="대기시간 10분 늘리기">+10분</button></div>`:''}
 <div class="lv-mid"><div class="lv-ring" role="timer" aria-label="남은 대기 시간"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="tr"/><circle cx="60" cy="60" r="50" class="ar" data-cd="ring" stroke-dasharray="${ringDash()}" transform="rotate(-90 60 60)"/></svg><div><small>남은 대기</small><b data-cd="cdn">${hms(remSec())}</b></div></div>
@@ -951,7 +957,7 @@ ${S.wadj?`<div class="adj" role="group" aria-label="대기시간 조절"><button
 <div class="bn ${b.c}" data-cd="banner" role="status" ${b.c=='ok'?'hidden':''}>${esc(b.t)}</div>
 <h3 class="sec3">오늘의 코스</h3>
 <div data-cd="tl" data-cur="${cur}">${h}</div>
-<div class="pgact"><button class="obtn" data-go="map">${UI.plus}장소 더 담기</button><button class="endb" data-endc="1" aria-label="코스 종료하기">종료</button></div>`)};   // v18.7: 순서·체류 수정은 왼쪽 위 < 로
+<div class="pgact"><button class="obtn" data-go="confirm">${sv2('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',20,2.2)}수정하기</button><button class="endb" data-endc="1" aria-label="코스 종료하기">종료</button></div>`)};   // v18.7: 순서·체류 수정은 왼쪽 위 < 로
 // v18.10 완료 화면: 제목 '0차 코스 완료' · 바로 아래 웨이팅 등록한 장소 · 오늘의 코스는 왼쪽 정렬 · 공유·하단 버튼 없음
 const done=()=>{const F=S.fin||{rest:'',n:0,use:0,rest2:0,names:[],cid:null,wait:0};
  return frame(`${ttl('0차 코스 완료','안내','코스가 마이페이지 \'내 코스\'에 보관됐어요. 언제든 다시 시작하거나 수정할 수 있어요.')}
@@ -1181,6 +1187,7 @@ document.addEventListener('click',e=>{
  if(!t||t.disabled)return;const d=t.dataset,has=k=>d[k]!==undefined;
  if(has('go')){S.rsheet=false;S.rpend=false;if(d.go=='reg'){S.editId=null;S.wsrch=false;if(!S.active&&['home','my','mc','done'].includes(S.i)){S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null}}if(d.go=='map')S.mback=S.i;if(d.go=='confirm')S.from=S.i;S.i=(d.go=='prog'&&!S.active)?'home':d.go}
  else if(has('ob')){obAct(d.ob);return}
+ else if(has('hpl')){S.focus=+d.hpl;S.sheetX='e';S.top=1;panNext=true;S.mback='home';S.i='map'}   // A 홈 주변 장소 → 장소 담기 지도에서 그 장소 펼치기
  else if(has('rtab'))S.rtab=d.rtab;   // 추천 코스: 요즘 뜨는 / 인기 많은 / 재방문 높은
  else if(has('rcid')){const c=recCourses().find(x=>x.id==d.rcid);if(!c)return;S.rcur={...c,sel:[...c.sel],stay:{...c.stay}};
   if(wrOn()||S.active){S.top=0;S.i='rd'}
