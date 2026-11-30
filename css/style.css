@@ -1364,3 +1364,11 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .rd-tx span{font-size:13px;color:var(--gb)}
 .rd-go{flex:none;display:grid;place-items:center;width:40px;height:44px;margin-right:-8px;color:var(--gb)}
 .rd-go svg{width:20px;height:20px}
+
+/* ===== v0.9 A 홈: 웨이팅 장소 주변 장소 · 진행 화면 상단 여백 ===== */
+.nr{margin-top:26px}
+.nr-h{margin:0;font-size:20px;font-weight:800;letter-spacing:-.5px;color:var(--nv)}
+.nr-s{margin:6px 0 14px;font-size:14px;color:var(--gb)}
+.nr-s b{color:var(--rb);font-weight:800}
+.pp.sk{background:linear-gradient(90deg,#eef2fd 0,#f6f8ff 50%,#eef2fd 100%)}
+.app[data-scr=prog] .live2{margin-top:8px}
