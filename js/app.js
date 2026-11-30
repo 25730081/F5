@@ -518,9 +518,8 @@ const ampm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mi=m%60,h12=h%12|
 const tabOf=()=>{const i=S.i;if(i=='prog')return S.active?'reg':'home';return {home:'home',done:'home',theme:'home',reg:'reg',map:'reg',confirm:'reg',my:'my',mc:'my'}[i]};
 const nav=()=>{const a=tabOf(),go=S.active?(S.sel.length?'prog':'map'):S.sel.length?'map':'reg';   // v18.3: 담던 장소가 있으면 지도로 이어서   // v18.1: 모든 화면 같은 모양 — 가운데 큰 원 '코스'
  return `<nav class="nav nav2" aria-label="메인 메뉴"><button class="${a=='home'?'on':''}" data-go="home"${a=='home'?' aria-current="page"':''}>${IC.home}<span>홈</span></button><button class="${a=='reg'?'on':''}" data-go="${go}"${a=='reg'?' aria-current="page"':''}>${IC.route}<span>코스</span></button><button class="${a=='my'?'on':''}" data-go="my"${a=='my'?' aria-current="page"':''}>${IC.user}<span>마이페이지</span></button></nav>`};
-const LOGO=(()=>{const R=10.5,C=2*Math.PI*R,fr=[.3,.24,.2];let acc=0;   // 숫자 0 = 코스가 채워지는 원형 타이머 (색은 코스 선택 순서 색, 남은 구간은 복귀 여유)
- const seg=fr.map((f,j)=>{const len=f*C,o=-acc;acc+=len;return `<circle cx="16" cy="16" r="${R}" stroke="${COL[j]}" stroke-dasharray="${len-1.6} ${C}" stroke-dashoffset="${o}"/>`}).join('');
- return `<svg class="lg0" viewBox="0 0 32 32" aria-hidden="true"><circle class="tk" cx="16" cy="16" r="${R}"/><g transform="rotate(-90 16 16)">${seg}</g></svg>`})();
+const LOGO=(()=>{const R=10.5,C=2*Math.PI*R,L=C*.70;   // 숫자 0 = 타이머 링: 12시 방향에서 시계 방향으로 70%만 채운 로열블루 호 + 시작점의 주황 점(흰 구멍)
+ return `<svg class="lg0" viewBox="-4.5 -4.5 41 41" aria-hidden="true"><rect class="bg" x="-4.5" y="-4.5" width="41" height="41" rx="9.5"/><circle class="tk" cx="16" cy="16" r="${R}"/><circle class="ar" cx="16" cy="16" r="${R}" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 16 16)"/><circle class="dt" cx="16" cy="${16-R}" r="2.8"/><circle class="dh" cx="16" cy="${16-R}" r="1.05"/></svg>`})();
 // 안내·참고·주의 문구: 모든 화면에서 ? 아이콘 툴팁(누르면 열림 · 우측 정렬). 뒤로가기는 < 아이콘 하나로 통일
 const BKI=svg('<path d="m15 18-6-6 6-6"/>');
 const backBtn=(go,label)=>`<button class="back" data-go="${go}" aria-label="뒤로 가기${label?' · '+label:''}">${BKI}</button>`;
@@ -532,7 +531,7 @@ const ttl=(title,k,t,o)=>{o=o||{};return `<div class="tb th">${o.back||''}<h2>${
 // 헤더 우측: 알림
 const BELLI='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 const bellBtn=()=>`<button class="bellb${S.nopen?' on':''}" data-bell="1" aria-expanded="${S.nopen}" aria-label="알림${S.unread?' · 새 알림 '+S.unread+'개':''}">${BELLI}${S.unread?`<i class="bdg">${S.unread>9?'9+':S.unread}</i>`:''}</button>`;
-const hd=()=>`<header class="hd"><button class="logo" data-go="home" aria-label="0차 홈으로 이동">${LOGO}<span>차</span></button><div class="hr">${bellBtn()}</div></header>`;
+const hd=()=>`<header class="hd"><button class="logo" data-go="home" aria-label="0차 홈으로 이동">${LOGO}<span>0차</span></button><div class="hr">${bellBtn()}</div></header>`;
 const toastH=()=>S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:'';
 
 /* ---------- 미니 플레이어: 진행 중인 코스를 홈·마이페이지 하단에 띄움(배달 진행 배너처럼) ---------- */
@@ -1003,7 +1002,7 @@ const LGI={
 // v18: 상단 [로그인 | 회원가입] 탭 · 로그인 상태 유지 + 비밀번호 찾기 한 줄 · 아래 '아직 회원이 아니신가요? 회원가입'
 const lgTabs=a=>`<div class="lg-tabs" role="tablist" aria-label="로그인 · 회원가입"><button role="tab" aria-selected="${a=='login'}" class="${a=='login'?'on':''}" data-lnk="login">로그인</button><button role="tab" aria-selected="${a=='join'}" class="${a=='join'?'on':''}" data-lnk="join">회원가입</button></div>`;
 const login=()=>`<div class="lg">
-<div class="lg-top"><button class="logo" data-go="home" aria-label="0차 홈으로 이동">${LOGO}<span>차</span></button></div>
+<div class="lg-top"><button class="logo" data-go="home" aria-label="0차 홈으로 이동">${LOGO}<span>0차</span></button></div>
 <div class="lg-main">
 <h1 class="vh">0차 로그인</h1>
 ${lgTabs('login')}
@@ -1019,7 +1018,7 @@ ${S.lerr?`<p class="lg-err" id="lgerr" role="alert">${esc(S.lerr)}</p>`:''}
 </div>
 <p class="lg-bot">아직 회원이 아니신가요?<button class="em" data-lnk="join">회원가입${UI.chevS}</button></p></div>${toastH()}`;
 const joinScr=()=>`<div class="lg">
-<div class="lg-top"><button class="logo" data-go="home" aria-label="0차 홈으로 이동">${LOGO}<span>차</span></button></div>
+<div class="lg-top"><button class="logo" data-go="home" aria-label="0차 홈으로 이동">${LOGO}<span>0차</span></button></div>
 <div class="lg-main">
 <h1 class="vh">0차 회원가입</h1>
 ${lgTabs('join')}
