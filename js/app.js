@@ -633,9 +633,22 @@ const gu=a=>{const m=/([가-힣]+구)(?=\s|,|\(|$)/.exec(String(a||''));return m
 // 홈 주제 카드: 사진 자리(카테고리 색) + 장소명 + 분류·구 + 하트. 누르면 주제 지도에서 그 장소를 펼쳐 보여줌
 const thCard=(th,k)=>{const p=P[k],fv=S.favs.includes(k);
  return `<div class="pp"><button class="pp-b" data-thp="${th.id}:${k}" aria-label="${esc(p.n)} · ${esc(th.t)} 지도에서 보기"><span class="pp-ph" style="--c:${CC[p.c]||'#4169E1'}">${ico(p.c)}</span><span class="pp-tx"><b>${esc(p.n)}</b><span>${esc(p.c)}${gu(p.addr)?' · '+esc(gu(p.addr)):''}</span></span></button><button class="pp-hb${fv?' on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(p.n)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv)}</button></div>`};
+// 홈 주제 카드 3장 고정: [분류, 장소명(THEMES와 같은 이름), images 폴더의 사진 이름(확장자 제외)]
+const FIX={
+ heal:[['카페','VIEW376','coffee_1'],['카페','카페 포레스트','coffee_2'],['카페','옥류헌릴렉스','coffee_3']],
+ diy:[['체험관광','세라듀 도자기공방','diy_1'],['체험관광','포터림','diy_2'],['체험관광','설렘캔들','diy_3']],
+ pet:[['카페','미나앤폴 (MINA & PAUL)','dog_1'],['카페','듀이커피','dog_2'],['카페','코타티 해방촌','dog_3']],
+ date:[['미술관','서울시립 미술아카이브','free_1'],['미술관','THEO 띠오','free_2'],['체험관광','전통주갤러리','free_3']],
+ kid:[['카페','아쿠아가든카페','children_1'],['박물관','경찰박물관','children_2'],['공원','서울숲','children_3']]};
+// 사진은 images/이름.jpg (없으면 기존 색 카드가 그대로 보임)
+const fixCard=(th,[c,n,im])=>{const k=P.findIndex(p=>p.c===c&&p.n===n),p=P[k],fv=k>=0&&S.favs.includes(k),nm=p?p.n:n,sub=p?c+(gu(p.addr)?' · '+gu(p.addr):''):c;
+ const img=`<img class="pp-img" src="images/${im}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
+ const body=`<span class="pp-ph" style="--c:${CC[c]||'#4169E1'}">${ico(c)}</span>${img}<span class="pp-tx"><b>${esc(nm)}</b><span>${esc(sub)}</span></span>`;
+ return k>=0?`<div class="pp"><button class="pp-b" data-thp="${th.id}:${k}" aria-label="${esc(nm)} · ${esc(th.t)} 지도에서 보기">${body}</button><button class="pp-hb${fv?' on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(nm)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv)}</button></div>`
+  :`<div class="pp"><div class="pp-b" aria-label="${esc(nm)} · 장소 정보를 불러오는 중">${body}</div></div>`};   // 장소 데이터가 아직 안 올라왔으면 사진·이름만 먼저 보여주고 누르기는 막음
 const thSec=th=>{const ks=thKeys(th);
  return `<section class="ths" aria-label="${esc(th.t)}"><div class="sec2"><h3>${esc(th.t)}</h3><button class="more" data-theme="${th.id}" aria-label="${esc(th.t)} ${ks.length}곳 지도에서 모두 보기">더보기 ${HI.more}</button></div><p class="ths-s">${esc(th.s)}${ks.length?` · ${ks.length}곳`:''}</p>
-<div class="pps">${ks.length?ks.slice(0,3).map(k=>thCard(th,k)).join(''):'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>'}</div></section>`};
+<div class="pps">${FIX[th.id]?FIX[th.id].map(f=>fixCard(th,f)).join(''):(ks.length?ks.slice(0,3).map(k=>thCard(th,k)).join(''):'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>')}</div></section>`};
 const home=()=>{const hs=HS[0];   // v19: 추천 코스 · 인기 있는 공간 삭제 → 주제별 공간 추천 5개
  return frame(`<section class="hero2" aria-label="0차 소개">
 <div class="h2-art">${SWATCH}</div>
