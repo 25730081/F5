@@ -5,7 +5,7 @@
 - **현재 프로젝트 버전:** v0.7
 - **문서 관리:** 이 README에서 제품 요구사항(PRD)과 버전별 변경 이력을 함께 관리합니다.
 - **현재 기준 파일:** `index.html`, `css/style.css`, `js/app.js`, `data/*.json`
-- **문서 작성 기준:** v0.6 프로젝트의 `index.html`, `css/style.css`, `js/app.js`
+- **문서 작성 기준:** v0.7 프로젝트의 `index.html`, `css/style.css`, `js/app.js`
 
 ---
 
