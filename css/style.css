@@ -1372,3 +1372,23 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .nr-s b{color:var(--rb);font-weight:800}
 .pp.sk{background:linear-gradient(90deg,#eef2fd 0,#f6f8ff 50%,#eef2fd 100%)}
 .app[data-scr=prog] .live2{margin-top:8px}
+
+/* ===== v1.0 홈 개선: 1시간 미리보기 · 취향대로 골라보기(주제 칩) · 웨이팅 후 주변 인기 장소 리스트 ===== */
+.nr-chips{display:flex;gap:8px;margin:0 -20px 12px;padding:2px 20px 6px;overflow-x:auto;scrollbar-width:none}
+.nr-chips::-webkit-scrollbar{display:none}
+.nr-chips .mchip{cursor:pointer}
+.ths.nr .nr-h{margin-bottom:12px}
+.ths.nr .nr-s{margin:-2px 0 12px}
+.nr-card{display:flex;flex-direction:column}
+.nr-card .lr2{padding:6px 10px 6px 12px}
+.nr-card .lrn{min-height:58px}
+.nr-card .cic{width:42px;height:42px}
+.nr-m{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important}
+.nr-op{font-weight:700;color:#1F7A47;font-size:inherit}
+.nr-cl{color:#9AA6C4}
+.nr-more{display:flex;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;border-top:1px solid #EEF1F8;background:#F6F8FF;color:var(--rb);font-size:14px;font-weight:800}
+.nr-more svg{width:16px;height:16px}
+.nr-all{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:14px 0 0;border:1px solid #D5DCEE;border-radius:99px;background:#fff;color:var(--nv);font-size:14px;font-weight:700}
+.nr-emp{padding:18px 12px;margin:0}
+.nr-sk{height:200px;background:linear-gradient(90deg,#eef2fd 0,#f6f8ff 50%,#eef2fd 100%)}
+.nr+.nr{margin-top:30px}
