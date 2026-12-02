@@ -553,7 +553,7 @@ const mpDest=()=>{const j=curStage();if(j>=S.sel.length*3)return '식당으로 �
 const mpLeft=()=>remSec()<=0?'0분':fm(Math.ceil(remSec()/60));
 const miniPlayer=()=>{if(!mpOn())return '';   // 남은 시간(크고 굵게) + 몇 시까지 복귀 + 아래에 이동해야 할 장소
  return `<button class="mp ${banner().c}" data-cd="mpc" data-go="prog" aria-label="진행 중인 코스 보기"><span class="mp-ic" aria-hidden="true"><svg class="ic2" viewBox="0 0 24 24" width="22" height="22"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M6 15.8V10a4 4 0 0 1 4-4h5.8"/></svg></span><span class="mp-tx"><span class="mp-r1"><b class="mp-big" data-cd="mpbig">${mpLeft()}</b><span class="mp-ret" data-cd="mpret">${backAt()}까지 복귀</span></span><span class="mp-t" data-cd="mpd">${esc(mpDest())}</span></span><span class="mp-go" aria-hidden="true">›</span></button>`};
-const frame=(b,f)=>`${hd()}<main class="body${mpOn()?' hasmp':''}">${b}</main>${f?`<div class="ft">${f}</div>`:''}${miniPlayer()}${nav()}${toastH()}${routeSheet()}${notifSheet()}${askSheet()}`;
+const frame=(b,f)=>`${hd()}<main class="body${mpOn()?' hasmp':''}">${b}</main>${f?`<div class="ft">${f}</div>`:''}${miniPlayer()}${nav()}${toastH()}${routeSheet()}${notifSheet()}${askSheet()}${shareSheet()}`;
 // v18.1 지도 화면: 지도는 남는 높이를 모두 쓰고, 장소 목록은 아래에서 올라오는 시트(손잡이를 끌어 올리면 커지고 내리면 작아짐 · 네이버지도 장소검색처럼)
 const frameM=(top,sheet,f)=>`${hd()}<main class="mapbody"><div class="mtop">${top}</div><section class="bsheet${S.sheetX==='e'?' ex':''}" id="bsheet" aria-label="장소 목록"><button class="sh-h" data-shh="1" aria-label="장소 목록 ${S.sheetX==='e'?'줄이기':'크게 보기'} (위아래로 끌어서 조절)" aria-expanded="${S.sheetX==='e'}"><i></i></button><div class="sheet" id="sheet">${sheet}</div></section></main>${f?`<div class="ft">${f}</div>`:''}${nav()}${toastH()}${notifSheet()}`;
 const bar=()=>{let h='';S.sel.forEach((k,j)=>h+=`<i style="width:${cost(k)/S.wait*100}%;background:${colr(j)};color:#fff">${j+1} ${P[k].e} ${cost(k)}′</i>`);const r=rem();
@@ -667,13 +667,12 @@ const home=()=>{const hs=HS[0],on=wrOn();   // v19: 추천 코스 · 인기 있�
   ?wrHero()
   :`<div class="h2-copy"><p class="h2-tag" data-hs="t">${hs.t}</p><h2 class="h2-h">웨이팅,<br>이제 <em>0차</em>로.</h2><p class="h2-s" data-hs="s">${hs.s}</p></div>`;
  const cta=on
-  ?`<button class="cta2" data-go="${S.active?(S.sel.length?'prog':'map'):'map'}"><span class="cta2-ic">${HI.clock}</span><span class="cta2-bar" aria-hidden="true"></span><span class="cta2-t">나만의 코스 만들러가기</span><span class="cta2-go" aria-hidden="true">${HI.arrow}</span></button>`
+  ?`<button class="cta3" data-go="${S.active?(S.sel.length?'prog':'map'):'map'}"><span>나만의 코스 만들러 가기</span>${HI.arrow}</button>`
   :`<button class="cta2" data-go="reg"><span class="cta2-ic">${HI.clock}</span><span class="cta2-bar" aria-hidden="true"></span><span class="cta2-t">웨이팅 정보 등록하기</span><span class="cta2-go" aria-hidden="true">${HI.arrow}</span></button>`;
  return frame(`<section class="hero2" aria-label="${on?'나의 웨이팅':'0차 소개'}">
 ${on?'':`<div class="h2-art">${SWATCH}</div>`}
 ${copy}
 ${cta}
-${on?'<button class="wh-ed" data-go="reg">웨이팅 정보 수정</button>':''}
 </section>
 ${on?rcHome()+nearSec():prevSec()+thPick()}`)};
 // A 홈: 웨이팅 장소 주변에서 대기시간 안에 다녀올 수 있는 곳 (가까운 순 · 주제 구분 없음)
@@ -707,7 +706,8 @@ const thPick=()=>{const th=THEMES.find(t=>t.id===S.hth)||THEMES[0],ks=thKeys(th)
 const ampm2=ms=>{const d=new Date(ms),h=d.getHours(),m=d.getMinutes();return `${h<12?'오전':'오후'} ${h%12||12}:${String(m).padStart(2,'0')}`};
 const wrLeftTxt=()=>{const l=Math.max(0,wrLeft()),h=Math.floor(l/60),m=l%60;return h?`${h}시간 <span>${m}분</span>`:`<span>${m}분</span>`};
 const wrPct=()=>Math.min(100,Math.max(0,(Date.now()-S.wr.at)/(S.wr.w*60000)*100));
-const wrHero=()=>`<div class="h2-copy wh"><p class="wh-k">${UI.pin}<span>${esc(S.wr.n)}</span>에서 웨이팅 중</p><h2 class="wh-h" data-wh="t">${wrLeftTxt()}<br>남았어요</h2>
+const PENI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const wrHero=()=>`<div class="h2-copy wh"><div class="wh-r"><p class="wh-k">${UI.pin}<span>${esc(S.wr.n)}</span>에서 웨이팅 중</p><button class="wh-ed2" data-go="reg" aria-label="웨이팅 정보 수정">${PENI}수정</button></div><h2 class="wh-h" data-wh="t">${wrLeftTxt()}<br>남았어요</h2>
 <div class="wh-bar" role="progressbar" aria-label="대기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(wrPct())}"><i data-wh="b" style="width:${wrPct().toFixed(1)}%"></i><b data-wh="d" style="left:${wrPct().toFixed(1)}%"></b></div>
 <div class="wh-tm"><span>${ampm2(S.wr.at)} 등록</span><span><b>${ampm2(S.wr.at+S.wr.w*60000)}</b> 입장 예정</span></div></div>`;
 setInterval(()=>{if(S.i!=='home'||!S.wr||!wrOn())return;const t=document.querySelector('[data-wh="t"]');if(!t)return;t.innerHTML=wrLeftTxt()+'<br>남았어요';const p=wrPct().toFixed(1)+'%',b=document.querySelector('[data-wh="b"]'),d=document.querySelector('[data-wh="d"]');if(b)b.style.width=p;if(d)d.style.left=p},20000);
@@ -987,9 +987,9 @@ const tline=(sel,stm,ar,w,o)=>{o=o||{};let t=base();
  const last=sel.length?ttx(sel[sel.length-1],ar):0;
  return [h+r(t,'식당 복귀',sel.length?`도보 ${last}분 이동`:'','m ho')+'</div>',t]};
 // 코스 확인(수정): 어디서 왔는지(S.from)에 따라 '돌아가기'가 지도 / 진행 화면 / 코스 상세로 이어진다
-const BK={home:'홈',prog:'진행 화면',mc:'코스 상세',map:'지도',rd:'코스 상세'};
+const BK={my:'마이페이지',home:'홈',prog:'진행 화면',mc:'코스 상세',map:'지도',rd:'코스 상세'};
 const confirmScr=()=>{const [h]=tline(S.sel,S.stay,S.loc,null,{card:'all'}),r=rem(),ed=editing(),dis=r<0||!S.sel.length?'disabled':'',
- bf=(S.from=='prog'&&S.active)||(S.from=='mc'&&ed&&!S.active)||(S.from=='rd'&&!S.active&&S.rcur)||(S.from=='home'&&!S.active)?S.from:'map';
+ bf=(S.from=='prog'&&S.active)||(S.from=='mc'&&ed&&!S.active)||(S.from=='rd'&&!S.active&&S.rcur)||(S.from=='home'&&!S.active)||(S.from=='my'&&!S.active)?S.from:'map';
  return frame(`${ttl('오늘의 0차 코스','참고','⋮⋮로 순서를 바꾸고 체류 시간을 조절할 수 있어요. 이동시간은 도보 기준 참고값이에요.',{back:S.active?'':backBtn(bf,BK[bf]),})}${ringBar()}
 
 <div id="order">${S.sel.map((k,j)=>`<div class="pc2"><button class="dh" data-drag="${j}" aria-label="${esc(P[k].n)} 순서 변경 (끌어서 이동, 위·아래 방향키도 가능)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button><span class="dot" style="background:${colr(j)}">${j+1}</span>${cic(P[k].c)}<h3 class="nm">${esc(P[k].n)}</h3><div class="st"><button class="sb m" data-st="${k}:-10" ${stay(k)<=dstay()?'disabled':''} aria-label="체류 10분 줄이기">${UI.minus}</button><b>${stay(k)}분</b><button class="sb p" data-st="${k}:10" ${stay(k)>=240?'disabled':''} aria-label="체류 10분 늘리기">${UI.plus}</button></div>${S.sel.length>1?`<button class="rmx" data-rm="${k}" aria-label="${esc(P[k].n)} 빼기">${UI.x.replace(/width="22" height="22"/,'width="18" height="18"')}</button>`:''}</div>`).join('')||'<div class="box sub">담은 장소가 없어요</div>'}</div>
@@ -1103,7 +1103,7 @@ const clistHtml=()=>{const l=cfilter();return l.length?l.map(ccard).join(''):'<d
 const cRow=()=>`<div class="flt"><input class="in" id="cq" type="search" placeholder="음식점·장소 이름 검색" value="${esc(S.cq)}" autocomplete="off" aria-label="코스 검색"></div>
 <div class="flt" role="group" aria-label="코스 필터"><select class="srt l" id="cperiod" aria-label="기간">${[['all','전체 기간'],['today','오늘'],['7','최근 7일'],['30','최근 30일']].map(([v,t])=>`<option value="${v}" ${S.cdate==v?'selected':''}>${t}</option>`).join('')}</select><select class="srt" id="csort" aria-label="정렬">${[['new','최신순'],['old','오래된 순'],['wait','대기 긴 순']].map(([v,t])=>`<option value="${v}" ${S.csort==v?'selected':''}>${t}</option>`).join('')}</select></div>`;
 // v18 코스 카드: [총 N분 링 | 제목 코스 · 🕘 날짜·동네 · 👣 대기·장소 수 | ① ② 장소 | >]
-const ccard=c=>{const vis=c.sel.slice(0,3),more=c.sel.length-vis.length;
+const ccardOld=c=>{const vis=c.sel.slice(0,3),more=c.sel.length-vis.length;
  return `<button class="cc3" data-cid="${c.id}" aria-label="${esc(ctitle(c))} 코스 상세 보기"><span class="cc3-ring">${cring(c)}</span><span class="cc3-info"><b class="cc3-t">${esc(ctitle(c))} 코스</b><span class="cc3-m">${UI.clock}${cdate(c)} · ${esc(c.area||'성수동')}</span><span class="cc3-m">${UI.feet}대기 ${fm(c.wait)} · ${c.sel.length}곳</span></span>`+
  `<span class="cc3-pl">${vis.map((k,j)=>`<span class="cc3-p"><i class="dot" style="background:${colr(j)}">${j+1}</i><span class="nm">${esc(P[k].n)}</span></span>`).join('')}${more>0?`<span class="cc3-more">외 ${more}곳</span>`:''}${missTxt(c)?`<span class="cc3-more">${missTxt(c)}</span>`:''}</span><span class="cc3-go">${UI.chev}</span></button>`};
 const missTxt=c=>c._miss?(placesFinal?`장소 ${c._miss}곳을 찾지 못했어요`:`장소 ${c._miss}곳 불러오는 중`):'';
@@ -1121,9 +1121,50 @@ ${S.fcatOpen?`<div class="catp"><div class="row cats" role="group" aria-label="�
 const favItem=k=>{const ad=shortAddr(P[k].addr),c=P[k].c;return `<div class="fv"><span class="fv-ic" style="--c:${CC[c]||'#E07B2E'}">${ico(c)}</span><div class="fv-tx"><h3>${esc(P[k].n)}</h3><p>${UI.pin}<span>${esc(c)}${ad?' · '+esc(ad):''}</span></p></div><button class="fv-del" data-fav="${k}" aria-label="${esc(P[k].n)} 관심 공간에서 삭제">${UI.trash}</button></div>`};
 const newCourse=()=>`<button class="cc3 new" data-go="reg" aria-label="새 코스 만들기 · 웨이팅 등록하기"><span class="nw" aria-hidden="true">${UI.plus.replace(/width="22" height="22"/,'width="34" height="34"')}</span><span class="cc3-info"><b class="cc3-t">새 코스 만들기</b><span class="cc3-m">웨이팅 등록하기</span></span><span class="cc3-go">${UI.chev}</span></button>`;
 const profile=()=>S.user?`<div class="prof"><span class="prof-av" aria-hidden="true">${IC.userF.replace(/width="22" height="22"/,'width="50" height="50"')}</span><div class="prof-tx"><b>${esc(S.user.id)}</b></div><button class="prof-lo" data-logout="1">로그아웃${UI.chev}</button></div>`:'';
-const my=()=>frame(`${ttl('마이페이지')}<p class="mysub">내가 만든 코스와 저장한 공간</p>${profile()}<div class="seg2${S.seg=='f'?' f':''}" role="tablist"><button role="tab" aria-selected="${S.seg=='c'}" class="${S.seg=='c'?'on':''}" data-seg="c">내 코스 ${S.courses.length}</button><button role="tab" aria-selected="${S.seg=='f'}" class="${S.seg=='f'?'on':''}" data-seg="f">관심 공간 ${S.favs.length}</button></div>`+
+const my=()=>frame(`${profile2()}<div class="seg3" role="tablist"><button role="tab" aria-selected="${S.seg=='c'}" class="${S.seg=='c'?'on':''}" data-seg="c">내 코스 ${S.courses.length}</button><button role="tab" aria-selected="${S.seg=='f'}" class="${S.seg=='f'?'on':''}" data-seg="f">관심 공간 ${S.favs.length}</button></div>`+
 (S.seg=='c'?(S.courses.length?(S.courses.length>=3?cRow():'')+`<div class="clist"><div class="dc" id="cl">${clistHtml()}</div>${newCourse()}</div>`:`<div class="clist">${newCourse()}</div>`)   // 검색·기간·정렬은 코스가 3개 이상일 때만
 :(favMiss.length&&!placesFinal?`<p class="sub c mt">저장한 관심 공간 ${favMiss.length}곳을 불러오는 중이에요</p>`:'')+(S.favs.length?favRow()+(favList().length?favList().map(favItem).join(''):'<div class="box sub c">조건에 맞는 관심 공간이 없어요.<br>필터를 바꿔보세요.</div>'):'<div class="box sub c">지도 장소 목록의 ♡를 눌러 저장해보세요.</div>')));
+// v1.2 마이페이지 B안: 파란 프로필 배너 (로그아웃은 배너 오른쪽 위)
+const usedMin=()=>S.courses.reduce((a,c)=>a+(c.sel.every(k=>P[k])?ctot(c):0),0);
+const profile2=()=>{const u=S.user?S.user.id:'',m=usedMin();
+ return `<section class="pfb" aria-label="내 정보"><div class="pfb-t"><h2>마이페이지</h2>${S.user?'<button class="pfb-lo" data-logout="1">로그아웃</button>':''}</div>
+<div class="pfb-u"><span class="pfb-av" aria-hidden="true">${esc((u[0]||'?').toUpperCase())}</span><span class="pfb-tx"><b>${esc(u)} 님</b><span>${m?`지금까지 대기시간 ${fm(m)}을 알차게 썼어요`:'0차로 웨이팅 시간을 알차게 써보세요'}</span></span></div></section>`};
+// v1.2 코스 카드 (타임라인): 카드를 누르면 코스 수정(오늘의 0차 코스) 화면 · 아래 '공유' 버튼
+const ccard=c=>{const live=S.active&&S.curId===c.id,ok=c.sel.every(k=>P[k]),tot=ok?ctot(c):0;
+ return `<div class="mcd"><button class="mcd-b" data-copen="${c.id}" aria-label="${esc(ctitle(c))} 코스 수정하기"><span class="mcd-h"><span class="mcd-tt"><b>${esc(ctitle(c))} 코스</b><span>${cdate(c)} · 대기 ${fm(c.wait)}${ok?' · 총 '+fm(tot):''}</span></span>${live?'<span class="mcd-live">진행 중</span>':UI.chev}</span>
+<ol class="mcd-l">${c.sel.map((k,j)=>P[k]?`<li><span class="mcd-n"><i class="dot" style="background:${colr(j)}">${j+1}</i></span><span class="mcd-p"><b>${esc(P[k].n)}</b><span>${esc(P[k].c)} · ${sx(k,c.stay,c.wait)?'체류 '+sx(k,c.stay,c.wait)+'분':'잠깐 들르기'}</span></span></li>`:'').join('')}</ol>${missTxt(c)?`<span class="cc3-more">${missTxt(c)}</span>`:''}</button>
+<button class="mcd-sh" data-share="${c.id}">${SHI}공유</button></div>`};
+const SHI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></svg>';
+// v1.2 공유 시트 (C안): 미리보기 카드 + 카카오톡 · 링크 복사 · 이미지 저장 · 더보기
+const shareCourse=()=>S.courses.find(x=>x.id===S.shareId);
+const shareUrl=()=>location.origin+location.pathname;
+const shareTitle=c=>`웨이팅 ${fm(c.wait)}, ${c.area||'근처'}에서 ${fm(ctot(c))} 알차게`;
+const shareText=c=>`${S.user?S.user.id+' 님의 ':''}0차 코스\n${shareTitle(c)}\n${c.sel.filter(k=>P[k]).map((k,j)=>(j+1)+'. '+P[k].n).join(' → ')}`;
+const shareSheet=()=>{const c=shareCourse();if(!c)return '';
+ return `<div class="rs" role="dialog" aria-modal="true" aria-label="코스 공유하기"><button class="rs-bg" data-shx="1" aria-label="닫기"></button><div class="rs-p shs"><h3>코스 공유하기</h3>
+<div class="sh-card"><p class="sh-by">${LOGO}<span>${S.user?esc(S.user.id)+' 님의 ':''}0차 코스</span></p><b>${esc(shareTitle(c))}</b><p class="sh-rt">${c.sel.filter(k=>P[k]).map((k,j)=>`<span><i class="dot" style="background:${colr(j)}">${j+1}</i>${esc(P[k].n)}</span>`).join('<em aria-hidden="true">→</em>')}</p></div>
+<div class="sh-ops"><button data-shk="1"><span class="k">${KAKI}</span>카카오톡</button><button data-shl="1"><span>${LNKI}</span>링크 복사</button><button data-shi="1"><span>${IMGI}</span>이미지 저장</button><button data-shm="1"><span>${MORI}</span>더보기</button></div>
+<button class="btn g" data-shx="1">닫기</button></div></div>`};
+const KAKI='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 4c-4.7 0-8.5 2.9-8.5 6.6 0 2.4 1.6 4.5 4 5.6l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6h.9c4.7 0 8.5-2.9 8.5-6.7S16.7 4 12 4z"/></svg>';
+const LNKI='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+const IMGI='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-8 8"/></svg>';
+const MORI='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
+async function shareMore(c){const t=shareText(c),u=shareUrl();if(navigator.share){try{await navigator.share({title:'0차 코스',text:t,url:u});return}catch(e){if(e&&e.name==='AbortError')return}}liveToast(await copyTxt(t+'\n'+u)?'공유 내용을 복사했어요':'이 기기에서는 공유할 수 없어요')}
+// 카카오톡: 카카오 JS SDK(공유)를 그때 불러와 지도와 같은 앱 키로 초기화. 안 되면 기기 공유 → 복사 순으로 대체
+function kakaoKey(){const s=document.querySelector('script[src*="dapi.kakao.com"]');const m=s&&/appkey=([^&]+)/.exec(s.src);return m?m[1]:''}
+function loadKakaoSdk(){return new Promise((ok,no)=>{if(window.Kakao&&Kakao.Share)return ok();const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=()=>ok();sc.onerror=no;document.head.appendChild(sc)})}
+async function shareKakao(c){try{await loadKakaoSdk();if(!Kakao.isInitialized())Kakao.init(kakaoKey());const u=shareUrl();Kakao.Share.sendDefault({objectType:'text',text:shareText(c),link:{mobileWebUrl:u,webUrl:u},buttonTitle:'0차에서 보기'})}catch(e){liveToast('카카오톡 공유를 열 수 없어 다른 방법으로 공유할게요');shareMore(c)}}
+// 이미지 저장: 미리보기 카드를 1080×1080 PNG로 그려서 내려받기
+function shareImage(c){const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=W;const x=cv.getContext('2d'),F='"Pretendard","Noto Sans KR",-apple-system,sans-serif';
+ x.fillStyle='#F3F6FE';x.fillRect(0,0,W,W);x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(70,70,W-140,W-140,56):x.rect(70,70,W-140,W-140);x.fill();
+ x.lineWidth=16;x.strokeStyle='#E6EBF5';x.beginPath();x.arc(190,200,44,0,Math.PI*2);x.stroke();x.strokeStyle='#4169E1';x.lineCap='round';x.beginPath();x.arc(190,200,44,-Math.PI/2,-Math.PI/2+Math.PI*2*.7);x.stroke();x.fillStyle='#E07B2E';x.beginPath();x.arc(190,156,12,0,Math.PI*2);x.fill();
+ x.fillStyle='#4A5878';x.font=`700 38px ${F}`;x.fillText((S.user?S.user.id+' 님의 ':'')+'0차 코스',264,214);
+ const wrap=(t,y,size,col,max)=>{x.fillStyle=col;x.font=`900 ${size}px ${F}`;let line='',yy=y;for(const ch of t){if(x.measureText(line+ch).width>max){x.fillText(line,150,yy);line=ch.trim();yy+=size*1.3}else line+=ch}x.fillText(line,150,yy);return yy};
+ let y=wrap(shareTitle(c),400,72,'#1F2D5B',W-300)+110;
+ c.sel.filter(k=>P[k]).slice(0,5).forEach((k,j)=>{x.fillStyle=colr(j);x.beginPath();x.arc(178,y-18,28,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font=`800 30px ${F}`;x.textAlign='center';x.fillText(j+1,178,y-7);x.textAlign='left';x.fillStyle='#1F2D5B';x.font=`700 44px ${F}`;x.fillText(P[k].n.length>16?P[k].n.slice(0,15)+'…':P[k].n,230,y);y+=92});
+ x.fillStyle='#6B7A99';x.font=`600 32px ${F}`;x.fillText('웨이팅, 이제 0차로.',150,W-140);
+ cv.toBlob(b=>{if(!b){liveToast('이미지를 만들지 못했어요');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`0cha-${(c.area||'course').replace(/\s+/g,'')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);liveToast('코스 이미지를 저장했어요')},'image/png')}
 // 코스 상세: 하단은 '다시 시작(주) + 장소 바꾸기' 한 줄. 삭제는 자주 쓰지 않으므로 본문 맨 아래로
 const mc=()=>{const c=S.courses.find(x=>x.id==S.cid);if(!c)return my();const [h]=tline(c.sel,c.stay,locOf(c),c.wait);
  return frame(`${ttl(esc(ctitle(c)),'참고','저장 당시 대기시간 기준이에요. 장소·순서·체류 시간을 수정하거나 이 코스로 다시 시작할 수 있어요.',{back:backBtn('my','내 코스')})}<p class="cs-r">${title(c)}</p><p class="sub">${cdate(c)} · ${esc(c.area||'성수동')}</p>${missTxt(c)?`<p class="sub err mt">${missTxt(c)}${placesFinal?' (데이터에서 빠진 장소예요. 수정하면 그 장소는 코스에서 빠져요)':' · 잠시 후 다시 확인해주세요'}</p>`:''}
@@ -1267,6 +1308,13 @@ document.addEventListener('click',e=>{
   if(!S.sel.length||rem()<0){S.from=back==='home'?'home':'rd';S.i='confirm';toast('대기시간을 넘어요. 체류 시간이나 장소를 조정해주세요')}
   else{S.curId=saveCourse();S.active=true;S.start=Date.now();S.nfired={};S.nlog=[{at:Date.now(),t:'코스를 시작했어요',s:S.sel.map(k=>P[k].n).join(' → ')}];S.unread=(S.unread||0)+1;S.i='prog';toast('코스를 시작했어요 · 알림에서 다시 볼 수 있어요')}}
  else if(has('cid')){S.cid=+d.cid;S.i='mc'}
+ else if(has('copen')){const c=S.courses.find(x=>x.id==+d.copen);if(!c)return;   // v1.2 마이페이지 코스 카드 → 오늘의 0차 코스(순서·체류 수정)
+  if(S.active){if(S.curId===c.id){S.from='prog';S.i='confirm'}else{toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}}
+  else{if(c._miss&&!placesFinal){toast('코스 장소를 아직 불러오는 중이에요. 잠시 후 다시 눌러주세요');draw();return}loadCourse(c);S.from='my';S.mback=null;S.i='confirm'}}
+ else if(has('share')){S.shareId=+d.share}
+ else if(has('shx')){S.shareId=null}
+ else if(has('shk')||has('shl')||has('shi')||has('shm')){const c=shareCourse();if(!c)return;
+  if(has('shk'))shareKakao(c);else if(has('shm'))shareMore(c);else if(has('shi'))shareImage(c);else copyTxt(shareText(c)+'\n'+shareUrl()).then(ok=>liveToast(ok?'링크를 복사했어요':'복사하지 못했어요'));return}
  else if(has('tog')){const k=+d.tog;if(S.sel.includes(k)){S.sel=S.sel.filter(x=>x!=k);delete S.stay[k]}else S.sel=[...S.sel,k]}
  else if(has('hcat')){if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}S.cats=[d.hcat];S.i='reg';S.wsrch=false;S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null}
  else if(has('pop')){S.mback=null;if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}const[cs,w]=d.pop.split('|');S.wait=+w;S.from='map';S.picked=true;resetBuild();
