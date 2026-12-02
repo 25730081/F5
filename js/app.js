@@ -674,7 +674,7 @@ ${on?'':`<div class="h2-art">${SWATCH}</div>`}
 ${copy}
 ${cta}
 </section>
-${on?nearSec():prevSec()+thPick()}`)};
+${on?rcHome()+nearSec():prevSec()+thPick()}`)};
 // A 홈: 웨이팅 장소 주변에서 대기시간 안에 다녀올 수 있는 곳 (가까운 순 · 주제 구분 없음)
 const nearKeys=()=>{const w=S.wr.w;return P.map((p,k)=>k).filter(k=>dkm(S.loc,P[k])<=3).map(k=>[k,ttx(k)]).filter(([k,t])=>t*2+dstay(w)<=w-BUF).sort((a,b)=>a[1]-b[1]).slice(0,12)};
 const nearCard=([k,t])=>{const p=P[k],fv=S.favs.includes(k),im=pimg(k);
@@ -702,6 +702,17 @@ const thPick=()=>{const th=THEMES.find(t=>t.id===S.hth)||THEMES[0],ks=thKeys(th)
 <div class="pps">${FIX[th.id]?FIX[th.id].map(f=>fixCard(th,f)).join(''):(ks.length?ks.slice(0,3).map(k=>thCard(th,k)).join(''):'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>')}</div>
 <button class="nr-all" data-theme="${th.id}">지도에서 ${ks.length?ks.length+'곳 ':''}모두 보기</button></section>`};
 // B 웨이팅 후: '○○ 주변에서 이런 곳이 인기예요!' · 종류 칩 · 리스트 행(왕복 · 최대 머무는 시간 · 영업중 · 담기)
+// B 웨이팅 후: 코스 탭 추천 코스 중 웨이팅 장소 주변 + 남은 시간 안에 다녀올 수 있는 것만 (최대 2개)
+const wrLeft=()=>Math.floor((S.wr.at+S.wr.w*60000-Date.now())/60000);   // 대기 완료까지 남은 분
+const rcHome=()=>{if(!P.length)return '';const left=wrLeft(),l=rcSorted().filter(c=>c.sel.every(k=>P[k])&&rtot(c)<=left-BUF),vis=l.slice(0,2);
+ const card=c=>{const tot=rtot(c),spare=left-tot;let acc=0;
+  const bars=c.sel.map((k,j)=>{const m=ttx(k)*2+(c.stay[k]??dstay()),w=Math.max(2,m/left*100);acc+=w;return `<i style="width:${w.toFixed(1)}%;background:${colr(j)}"></i>`}).join('');
+  return `<div class="rh"><button class="rh-h" data-rcid="${c.id}" aria-label="${esc(c.t)} 자세히 보기"><b>${esc(c.t)}</b><span class="rh-sp">복귀 여유 ${fm(spare)}</span></button>
+<ol class="rh-l">${c.sel.map((k,j)=>`<li><span class="dot" style="background:${colr(j)}">${j+1}</span><span class="rh-n">${esc(P[k].n)}</span><span class="rh-m">${esc(P[k].c)} · ${(c.stay[k]??dstay())?(c.stay[k]??dstay())+'분':'잠깐 들르기'}</span></li>`).join('')}</ol>
+<div class="rh-bar" role="img" aria-label="코스 약 ${fm(tot)}, 남은 시간 ${fm(left)}">${bars}</div><p class="rh-t">이동 포함 약 ${fm(tot)} · 남은 시간 ${fm(left)}</p>
+<div class="rh-b"><button class="btn g" data-rpre="${c.id}" data-redit="1">편집</button><button class="btn" data-rpre="${c.id}" data-rgo="1">코스 따라가기</button></div></div>`};
+ return `<section class="nr" aria-label="바로 따라갈 수 있는 코스"><h3 class="nr-h">바로 따라갈 수 있는 코스</h3><p class="nr-s">코스 탭 추천 중 남은 시간 안에 다녀올 수 있는 코스예요</p>
+${vis.length?vis.map(card).join('')+(l.length>2?`<button class="nr-link" data-go="rc">다른 추천 코스 ${l.length-2}개 더 보기 ${UI.chev}</button>`:''):`<div class="box sub c rh-emp">${esc(S.wr.n)} 주변에 남은 시간 안에 다녀올 수 있는<br>만들어진 코스가 없어요.<br>아래에서 직접 골라 담아보세요.</div>`}</section>`};
 const nearSec=()=>{const w=S.wr.w,l=nearAll(w),cats=[...new Set(l.map(x=>P[x[0]].c))],cat=cats.includes(S.ncat)?S.ncat:'all';
  const pick=cat==='all'?mixCats(l,2,8):l.filter(x=>P[x[0]].c===cat).slice(0,6);
  return `<section class="nr" aria-label="주변 인기 장소"><h3 class="nr-h">${esc(areaNm())} 주변에서 이런 곳이 인기예요!</h3><p class="nr-s"><b>${esc(S.wr.n)}</b>에서 대기시간 안에 다녀올 수 있어요</p>
@@ -1219,6 +1230,7 @@ document.addEventListener('click',e=>{
  if(tg){const o=tw.classList.toggle('open');tg.setAttribute('aria-expanded',o);return}
  const c=e.target.closest('[data-cid]'),t=c||e.target.closest('button');
  if(!t||t.disabled)return;const d=t.dataset,has=k=>d[k]!==undefined;
+ if(has('rpre')){const c=recCourses().find(x=>x.id==d.rpre);if(!c)return;S.rcur={...c,sel:[...c.sel],stay:{...c.stay}}}   // v1.0 홈 추천 코스 카드: 편집·따라가기 전에 그 코스를 고름
  if(has('go')){S.rsheet=false;S.rpend=false;if(d.go=='reg'){S.editId=null;S.wsrch=false;if(!S.active&&['home','my','mc','done'].includes(S.i)){S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null}}if(d.go=='map')S.mback=S.i;if(d.go=='confirm')S.from=S.i;S.i=(d.go=='prog'&&!S.active)?'home':d.go}
  else if(has('ob')){obAct(d.ob);return}
  else if(has('hpl')){S.focus=+d.hpl;S.sheetX='e';S.top=1;panNext=true;S.mback='home';S.i='map'}   // A 홈 주변 장소 → 장소 담기 지도에서 그 장소 펼치기
