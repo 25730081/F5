@@ -1433,3 +1433,14 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .ask-c p{margin:12px 0 0;font-size:13px;color:var(--gb)}
 .ask-c em{font-style:normal;font-weight:700;color:var(--warn)}
 .nr-card .addp.on{background:var(--rb);color:#fff}
+/* v1.1 코스 상세: 장소 칸 = 버튼(누르면 장소 설명) · 오른쪽 지도 아이콘 */
+.rd-li{position:relative}
+.rd-r:last-child .rd-tx{border-bottom:1px solid var(--line)}
+.rd-li:last-child>.rd-r .rd-tx{border-bottom:0}
+.rd-li.f>.rd-r .rd-tx{border-bottom:0}
+.rd-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:var(--nv);text-align:left}
+.rd-b>.rd-th{flex:none;width:58px;height:58px;border-radius:14px}
+.rd-go{width:44px;color:#7D89A8}
+.rd-go svg{width:22px;height:22px}
+.rd-li>.dti{margin:4px 0 8px 40px}
+.nr-card .lrw.f{background:#F6F8FF}
