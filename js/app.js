@@ -190,7 +190,7 @@ function geo(k,R){
 /* ---------- 상태 + 저장 ---------- */
 const KEY='0cha:v2';
 const SAVED=(()=>{try{localStorage.removeItem(KEY)}catch(e){}return null})();   // 새로고침(F5)하면 저장값을 지우고 처음 상태(홈)로 시작
-const S={wr:null,wsrch:false,rtab:'hot',rcur:null,rpend:false,theme:'heal',sheetX:'c',i:'home',from:'map',wait:120,cats:[],sel:[],stay:{},focus:null,view:'list',q:'',start:null,rest:'웨이팅 중인 식당',area:'성수동',loc:{lat:AREAS[0].lat,lng:AREAS[0].lng},fin:null,editId:null,active:false,curId:null,seg:'c',cid:null,sort:'near',onow:false,catOpen:false,favs:[],courses:[],toast:'',top:0,rsheet:false,fcats:[],fcatOpen:false,fonow:false,fsort:'def',wadj:false,mback:null,picked:false,wq:'',sugg:[],sgst:'',res:[],rstat:'',cand:null,swait:false,nopen:false,unread:0,nfired:{},nlog:[],hs:0,cq:'',cdate:'all',csort:'new',sat:'',user:null,after:null,lid:'',lpw:'',lkeep:true,lerr:'',lbusy:false,jid:'',jpw:'',jpw2:'',jerr:''};
+const S={wr:null,wsrch:false,rtab:'hot',rcur:null,rpend:false,theme:'heal',hth:'heal',ncat:'all',sheetX:'c',i:'home',from:'map',wait:120,cats:[],sel:[],stay:{},focus:null,view:'list',q:'',start:null,rest:'웨이팅 중인 식당',area:'성수동',loc:{lat:AREAS[0].lat,lng:AREAS[0].lng},fin:null,editId:null,active:false,curId:null,seg:'c',cid:null,sort:'near',onow:false,catOpen:false,favs:[],courses:[],toast:'',top:0,rsheet:false,fcats:[],fcatOpen:false,fonow:false,fsort:'def',wadj:false,mback:null,picked:false,wq:'',sugg:[],sgst:'',res:[],rstat:'',cand:null,swait:false,nopen:false,unread:0,nfired:{},nlog:[],hs:0,cq:'',cdate:'all',csort:'new',sat:'',user:null,after:null,lid:'',lpw:'',lkeep:true,lerr:'',lbusy:false,jid:'',jpw:'',jpw2:'',jerr:''};
 // 로그인: '로그인 상태 유지'를 켜면 새로고침해도 유지 (코스 저장값과 별도 키)
 const AUTH='0cha:auth';
 // 회원정보 저장소: 구글 시트(member) ← Apps Script 웹앱 (컬럼: userId | password(해시) | createdate)
@@ -674,14 +674,39 @@ ${on?'':`<div class="h2-art">${SWATCH}</div>`}
 ${copy}
 ${cta}
 </section>
-${on?nearSec():THEMES.map(thSec).join('')}`)};
+${on?nearSec():prevSec()+thPick()}`)};
 // A 홈: 웨이팅 장소 주변에서 대기시간 안에 다녀올 수 있는 곳 (가까운 순 · 주제 구분 없음)
 const nearKeys=()=>{const w=S.wr.w;return P.map((p,k)=>k).filter(k=>dkm(S.loc,P[k])<=3).map(k=>[k,ttx(k)]).filter(([k,t])=>t*2+dstay(w)<=w-BUF).sort((a,b)=>a[1]-b[1]).slice(0,12)};
 const nearCard=([k,t])=>{const p=P[k],fv=S.favs.includes(k),im=pimg(k);
  return `<div class="pp"><button class="pp-b" data-hpl="${k}" aria-label="${esc(p.n)} · 도보 ${t}분 · 지도에서 보기"><span class="pp-ph" style="--c:${CC[p.c]||'#4169E1'}">${ico(p.c)}</span>${im?`<img class="pp-img" src="images/${im}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="pp-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · 도보 ${t}분</span></span></button><button class="pp-hb${fv?' on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(p.n)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv)}</button></div>`};
-const nearSec=()=>{const l=P.length?nearKeys():[];
- return `<section class="ths nr" aria-label="기다리는 동안 갈 만한 곳"><h3 class="nr-h">기다리는 동안 어디 갈까?</h3><p class="nr-s"><b>${esc(S.wr.n)}</b> 주변에서 갈 만한 곳이에요.</p>
-<div class="pps">${!P.length?'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>':l.length?l.map(nearCard).join(''):''}</div>${P.length&&!l.length?'<div class="box sub c">대기시간 안에 다녀올 수 있는 곳이 아직 없어요.</div>':''}</section>`};
+/* ---------- v1.0 홈 개선 ---------- */
+// 주변 장소 전체: 대기 w분 안에 왕복 + 머물 수 있는 곳 (가까운 순). 최대 머무는 시간 = 대기 − 복귀 여유 − 왕복
+const nearAll=w=>P.length?P.map((p,k)=>k).filter(k=>dkm(S.loc,P[k])<=3).map(k=>[k,ttx(k)]).filter(([k,t])=>t*2+dstay(w)<=w-BUF).sort((a,b)=>a[1]-b[1]):[];
+const stayMax=(t,w)=>w-BUF-t*2;
+const opTag=k=>{const o=isOpen(k);return o===true?' <span class="nr-op">· 영업중</span>':o===false?' <span class="nr-cl">· 영업 전·후</span>':''};
+const nrRow=([k,t],w,act)=>{const p=P[k];
+ return `<div class="lrw"><div class="lr2"><button class="lrn" ${act?`data-hpl="${k}"`:'data-go="reg"'} aria-label="${esc(p.n)} · ${act?'지도에서 보기':'웨이팅 등록하고 다녀오기'}">${cic(p.c)}<span class="tx"><b>${esc(p.n)}</b><span class="sub nr-m">${esc(p.c)} · 왕복 ${t*2}분 · 최대 ${stayMax(t,w)}분${act?'':' 머물러요'}${opTag(k)}</span></span></button>${act?addBtn(k):''}</div></div>`};
+// 종류별로 섞어서 고르기: 종류마다 가까운 곳부터 per곳씩, 영업중인 곳 먼저
+const mixCats=(l,per,max)=>{const by={};l.slice().sort((a,b)=>(isOpen(b[0])===true)-(isOpen(a[0])===true)||a[1]-b[1]).forEach(x=>{const c=P[x[0]].c;(by[c]=by[c]||[]).push(x)});
+ const out=[];for(let i=0;i<per;i++)Object.values(by).sort((a,b)=>a[0][1]-b[0][1]).forEach(g=>{if(g[i]&&out.length<max)out.push(g[i])});return out};
+const areaNm=()=>S.area&&S.area!=='선택한 위치'?S.area:'지금 위치';
+// A 웨이팅 전: '○○동에서 1시간 기다린다면?' 미리보기 3곳 (종류가 겹치지 않게)
+const prevSec=()=>{const w=60,l=nearAll(w),pick=mixCats(l,1,3);
+ return `<section class="nr" aria-label="1시간 기다린다면 다녀올 수 있는 곳"><h3 class="nr-h">${esc(areaNm())}에서 1시간 기다린다면?</h3><p class="nr-s">이런 곳을 다녀올 수 있어요 · 미리보기</p>
+<div class="lcard nr-card">${!P.length?'<div class="nr-sk"></div>':pick.length?pick.map(x=>nrRow(x,w,false)).join(''):'<p class="sub c nr-emp">주변에 다녀올 수 있는 곳을 찾지 못했어요.</p>'}<button class="nr-more" data-go="reg">내 웨이팅으로 시작하기 ${UI.chev}</button></div></section>`};
+// A 웨이팅 전: 주제 5개를 칩으로 바꾸는 한 블록
+const thPick=()=>{const th=THEMES.find(t=>t.id===S.hth)||THEMES[0],ks=thKeys(th);
+ return `<section class="ths nr" aria-label="취향대로 골라보기"><h3 class="nr-h">취향대로 골라보기</h3>
+<div class="nr-chips" role="tablist" aria-label="주제">${THEMES.map(t=>`<button role="tab" class="mchip${t.id===th.id?' on':''}" aria-selected="${t.id===th.id}" data-hth="${t.id}">${esc(t.t)}</button>`).join('')}</div>
+<p class="nr-s">${esc(th.s)}${ks.length?` · ${ks.length}곳`:''}</p>
+<div class="pps">${FIX[th.id]?FIX[th.id].map(f=>fixCard(th,f)).join(''):(ks.length?ks.slice(0,3).map(k=>thCard(th,k)).join(''):'<div class="pp sk"></div><div class="pp sk"></div><div class="pp sk"></div>')}</div>
+<button class="nr-all" data-theme="${th.id}">지도에서 ${ks.length?ks.length+'곳 ':''}모두 보기</button></section>`};
+// B 웨이팅 후: '○○ 주변에서 이런 곳이 인기예요!' · 종류 칩 · 리스트 행(왕복 · 최대 머무는 시간 · 영업중 · 담기)
+const nearSec=()=>{const w=S.wr.w,l=nearAll(w),cats=[...new Set(l.map(x=>P[x[0]].c))],cat=cats.includes(S.ncat)?S.ncat:'all';
+ const pick=cat==='all'?mixCats(l,2,8):l.filter(x=>P[x[0]].c===cat).slice(0,6);
+ return `<section class="nr" aria-label="주변 인기 장소"><h3 class="nr-h">${esc(areaNm())} 주변에서 이런 곳이 인기예요!</h3><p class="nr-s"><b>${esc(S.wr.n)}</b>에서 대기시간 안에 다녀올 수 있어요</p>
+${l.length?`<div class="nr-chips" role="tablist" aria-label="종류"><button role="tab" class="mchip${cat==='all'?' on':''}" aria-selected="${cat==='all'}" data-ncat="all">전체 ${l.length}</button>${cats.map(c=>`<button role="tab" class="mchip${cat===c?' on':''}" aria-selected="${cat===c}" data-ncat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+<div class="lcard nr-card">${!P.length?'<div class="nr-sk"></div>':pick.length?pick.map(x=>nrRow(x,w,true)).join('')+`<button class="nr-more" data-go="map">지도에서 ${l.length}곳 모두 보기 ${UI.chev}</button>`:'<p class="sub c nr-emp">대기시간 안에 다녀올 수 있는 곳이 아직 없어요.</p>'}</div></section>`};
 
 /* ---------- 등록 ---------- */
 /* ---------- 카카오지도 공통 ---------- */
@@ -1173,7 +1198,7 @@ function draw(){
  root.dataset.scr=S.i;   // 화면별 스타일 (홈 전용 디자인 등)
  root.innerHTML=SC[S.i]();if(S.i==='map'||S.i==='theme')mountKakaoMap();
  {const mc=root.querySelector('.mcats');if(mc&&mcL)mc.scrollLeft=mcL}
- const n=root.querySelector('.body,.sheet,.lg');if(n)n.scrollTop=keep;
+ const n=root.querySelector('.body,.sheet,.lg');if(n)n.scrollTop=keep;root.querySelectorAll('.nr-chips').forEach(r=>{const b=r.querySelector('.on');if(b)r.scrollLeft=Math.max(0,b.offsetLeft-r.clientWidth/2+b.offsetWidth/2)});   // v1.0 고른 칩이 보이게
  if((S.i==='map'||S.i==='theme')&&jump&&S.focus!=null){const r=root.querySelector('[data-row="'+S.focus+'"]');if(r)r.scrollIntoView({block:'nearest'})}
  if(S.i==='reg'&&S.swait){S.swait=false;const w=root.querySelector('#waitsec');if(w)w.scrollIntoView({block:'start',behavior:'smooth'})}   // 장소를 고르면 대기시간 입력이 보이게
  lastScr=S.i;S.top=0;save();saveCourses();saveWr();
@@ -1255,6 +1280,8 @@ document.addEventListener('click',e=>{
  else if(has('sns')){signIn(SNS[d.sns]+' 사용자',d.sns);return}
  else if(has('logout'))signOut();
  else if(has('endc')){if(!S.active)return;if(!confirm('코스를 지금 종료할까요?'))return;finishCourse('코스를 종료했어요');return}   // v18.7: 진행 중 코스 직접 종료
+ else if(has('hth')){S.hth=d.hth}   // v1.0 홈 '취향대로 골라보기' 주제 칩
+ else if(has('ncat')){S.ncat=d.ncat}   // v1.0 홈 주변 장소 종류 칩
  else if(has('theme')){S.theme=d.theme;S.focus=null;S.sheetX='c';S.top=0;S.i='theme'}   // v19 홈 '더보기' → 주제 지도
  else if(has('thp')){const[id,k]=d.thp.split(':');S.theme=id;S.focus=+k;S.sheetX='e';S.top=1;panNext=true;S.i='theme'}   // 홈 주제 카드 → 그 장소를 펼친 주제 지도
  else if(has('shh')){if(e.detail===0)setSheet(S.sheetX==='e'?'c':'e');return}   // 키보드(Enter·Space)로 시트 전환 (마우스·터치는 pointerup에서 처리)
