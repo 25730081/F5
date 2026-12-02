@@ -686,7 +686,7 @@ const nearAll=w=>P.length?P.map((p,k)=>k).filter(k=>dkm(S.loc,P[k])<=3).map(k=>[
 const stayMax=(t,w)=>w-BUF-t*2;
 const opTag=k=>{const o=isOpen(k);return o===true?' <span class="nr-op">· 영업중</span>':o===false?' <span class="nr-cl">· 영업 전·후</span>':''};
 const nrRow=([k,t],w,act)=>{const p=P[k];
- return `<div class="lrw"><div class="lr2"><button class="lrn" ${act?`data-hpl="${k}"`:'data-go="reg"'} aria-label="${esc(p.n)} · ${act?'지도에서 보기':'웨이팅 등록하고 다녀오기'}">${cic(p.c)}<span class="tx"><b>${esc(p.n)}</b><span class="sub nr-m">${esc(p.c)} · 왕복 ${t*2}분 · 최대 ${stayMax(t,w)}분${act?'':' 머물러요'}${opTag(k)}</span></span></button>${act?`<button class="addp${S.sel.includes(k)?' on':''}" data-hadd="${k}" aria-label="${esc(p.n)} 담고 지도에서 보기">${S.sel.includes(k)?'담음':'담기'}</button>`:''}</div></div>`};
+ const op=act&&S.hfoc===k;return `<div class="lrw${op?' f':''}"><div class="lr2"><button class="lrn" ${act?`data-hfoc="${k}" aria-expanded="${op}"`:'data-go="reg"'} aria-label="${esc(p.n)} · ${act?(op?'설명 접기':'설명 보기'):'웨이팅 등록하고 다녀오기'}">${cic(p.c)}<span class="tx"><b>${esc(p.n)}</b><span class="sub nr-m">${esc(p.c)} · 왕복 ${t*2}분 · 최대 ${stayMax(t,w)}분${act?'':' 머물러요'}${opTag(k)}</span></span></button>${act?`<button class="addp${S.sel.includes(k)?' on':''}" data-hadd="${k}" aria-label="${esc(p.n)} 담고 지도에서 보기">${S.sel.includes(k)?'담음':'담기'}</button>`:''}</div>${op?dtl(k):''}</div>`};
 // 종류별로 섞어서 고르기: 종류마다 가까운 곳부터 per곳씩, 영업중인 곳 먼저
 const mixCats=(l,per,max)=>{const by={};l.slice().sort((a,b)=>(isOpen(b[0])===true)-(isOpen(a[0])===true)||a[1]-b[1]).forEach(x=>{const c=P[x[0]].c;(by[c]=by[c]||[]).push(x)});
  const out=[];for(let i=0;i<per;i++)Object.values(by).sort((a,b)=>a[0][1]-b[0][1]).forEach(g=>{if(g[i]&&out.length<max)out.push(g[i])});return out};
@@ -722,7 +722,7 @@ const rcHome=()=>{if(!P.length)return '';const left=wrLeft(),l=rcSorted().filter
 <div class="rh-b"><button class="btn g" data-rpre="${c.id}" data-redit="1">편집</button><button class="btn" data-rpre="${c.id}" data-rgo="1">코스 따라가기</button></div></div>`};
  return `<section class="nr" aria-label="바로 따라갈 수 있는 코스"><h3 class="nr-h">바로 따라갈 수 있는 코스</h3><p class="nr-s">코스 탭 추천 중 남은 시간 안에 다녀올 수 있는 코스예요</p>
 ${vis.length?vis.map(card).join('')+(l.length>2?`<button class="nr-link" data-go="rc">다른 추천 코스 ${l.length-2}개 더 보기 ${UI.chev}</button>`:''):`<div class="box sub c rh-emp">${esc(S.wr.n)} 주변에 남은 시간 안에 다녀올 수 있는<br>만들어진 코스가 없어요.<br>아래에서 직접 골라 담아보세요.</div>`}</section>`};
-const nearSec=()=>{const w=S.wr.w,l=nearAll(w).filter(([k])=>isOpen(k)===true),cats=[...new Set(l.map(x=>P[x[0]].c))],cat=cats.includes(S.ncat)?S.ncat:'all';
+const nearSec=()=>{const w=Math.max(0,wrLeft()),l=nearAll(w).filter(([k])=>isOpen(k)===true),cats=[...new Set(l.map(x=>P[x[0]].c))],cat=cats.includes(S.ncat)?S.ncat:'all';
  const pick=cat==='all'?mixCats(l,2,8):l.filter(x=>P[x[0]].c===cat).slice(0,6);
  return `<section class="nr" aria-label="주변 인기 장소"><h3 class="nr-h">${esc(areaNm())} 주변에서 이런 곳이 인기예요!</h3><p class="nr-s"><b>${esc(S.wr.n)}</b>에서 다녀올 수 있는 지금 영업중인 곳이에요</p>
 ${l.length?`<div class="nr-chips" role="tablist" aria-label="종류"><button role="tab" class="mchip${cat==='all'?' on':''}" aria-selected="${cat==='all'}" data-ncat="all">전체 ${l.length}</button>${cats.map(c=>`<button role="tab" class="mchip${cat===c?' on':''}" aria-selected="${cat===c}" data-ncat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
@@ -1082,9 +1082,9 @@ const rdScr=()=>{const c=S.rcur;if(!c||!c.sel.every(k=>P[k]))return rcScr();cons
  return frame(`<div class="rd-hero">${rcPh(k0,'rd-ph')}${backBtn('rc','추천 코스')}</div>
 <h2 class="rd-t">${esc(c.t)}</h2>
 <div class="rd-meta"><span>${HI.pin}${c.sel.length}곳 · 약 ${fm(tot)}</span><span>${REVI}재방문 ${c.m.rev}%</span></div>
-${tot>S.wait-BUF?`<p class="rd-warn">대기 ${fm(S.wait)} 안에 다녀오기 빠듯해요 · 코스 편집에서 체류 시간이나 장소를 조정해주세요</p>`:''}
+${(wrOn()||S.active)&&tot>S.wait-BUF?`<p class="rd-warn">대기 ${fm(S.wait)} 안에 다녀오기 빠듯해요 · 코스 편집에서 체류 시간이나 장소를 조정해주세요</p>`:''}
 <h3 class="sec3">코스 순서</h3>
-<ol class="rd-list">${c.sel.map((k,j)=>{const p=P[k];return `<li class="rd-r"><span class="rd-n">${j+1}</span>${rcPh(k,'rd-th')}<span class="rd-tx"><b>${esc(p.n)}</b><span>약 ${ttx(k)*2}분 소요 · 체류 ${c.stay[k]??dstay()}분</span></span><a class="rd-go" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵에서 보기">${UI.chev}</a></li>`}).join('')}</ol>`,
+<ol class="rd-list">${c.sel.map((k,j)=>{const p=P[k];return `<li class="rd-li${S.rdf===k?' f':''}"><div class="rd-r"><span class="rd-n">${j+1}</span><button class="rd-b" data-rdf="${k}" aria-expanded="${S.rdf===k}" aria-label="${esc(p.n)} 장소 설명 ${S.rdf===k?'접기':'보기'}">${rcPh(k,'rd-th')}<span class="rd-tx"><b>${esc(p.n)}</b><span>약 ${ttx(k)*2}분 소요 · 체류 ${c.stay[k]??dstay()}분</span></span></button><a class="rd-go" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${S.rdf===k?dtl(k):''}</li>`}).join('')}</ol>`,
  `<div class="duo"><button class="btn g" data-redit="1">코스 편집</button><button class="btn" data-rgo="1">코스 따라가기</button></div>`)};
 const rcLoad=()=>{const c=S.rcur;resetBuild();S.sel=c.sel.filter(k=>P[k]);c.sel.forEach(k=>{if(c.stay[k]!=null)S.stay[k]=c.stay[k]})};   // 추천 코스 → 지금 만드는 코스
 
@@ -1251,16 +1251,17 @@ document.addEventListener('click',e=>{
  if(has('go')){S.rsheet=false;S.rpend=false;S.rask=false;if(S.i==='confirm'&&S.from==='home'&&d.go==='home'&&!S.active)resetBuild();   // v1.0 홈 추천 코스 편집을 뒤로 나가면 담던 것 비움
  if(d.go=='reg'){S.editId=null;S.wsrch=false;if(!S.active&&['home','my','mc','done'].includes(S.i)){S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null}}if(d.go=='map'){S.mback=S.i;if(['home','reg','rc','my'].includes(S.i))mapEnter()}if(d.go=='confirm')S.from=S.i;S.i=(d.go=='prog'&&!S.active)?'home':d.go}
  else if(has('ob')){obAct(d.ob);return}
+ else if(has('hfoc')){const k=+d.hfoc;S.hfoc=S.hfoc===k?null:k}   // v1.1 홈 인기 장소: 누르면 바로 아래 설명 (다시 누르면 접기)
+ else if(has('rdf')){const k=+d.rdf;S.rdf=S.rdf===k?null:k}   // v1.1 코스 상세: 장소 칸을 누르면 장소 설명
  else if(has('hpl')||has('hadd')){const k=+(d.hpl??d.hadd);if(has('hadd')&&!S.sel.includes(k)){S.sel=[...S.sel,k];toast(P[k].n+(()=>{const c=P[k].n.replace(/[^가-힣]+$/,'').slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172?(c%28?'을':'를'):'을(를)'})()+' 코스에 담았어요')}mapEnter();S.focus=k;S.sheetX='e';S.rowTop=1;panNext=true;S.mback='home';S.i='map'}   // v1.0 홈 주변 장소: 누르면/담기 → 장소 담기 지도에서 그 장소 설명을 목록 맨 위에 펼침   // A 홈 주변 장소 → 장소 담기 지도에서 그 장소 펼치기
  else if(has('rtab'))S.rtab=d.rtab;   // 추천 코스: 요즘 뜨는 / 인기 많은 / 재방문 높은
  else if(has('rcid')){const c=recCourses().find(x=>x.id==d.rcid);if(!c)return;S.rcur={...c,sel:[...c.sel],stay:{...c.stay}};
-  if(wrOn()||S.active){S.top=0;S.i='rd'}
-  else{S.rpend=true;S.editId=null;S.wsrch=false;S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null;S.i='reg';toast('먼저 웨이팅 장소를 등록해주세요')}}   // B: 웨이팅 장소 등록 → 코스 상세
+  S.top=0;S.rdf=null;S.i='rd'}   // v1.1 웨이팅 전에도 코스 상세는 바로 보기 (편집·따라가기를 누를 때 웨이팅 입력)
  else if(has('rbm')){const c=recCourses().find(x=>x.id==d.rbm);if(!c)return;const g=rsig(c),ex=S.courses.find(x=>x.rsig===g);   // 북마크 = 내 코스에 저장
   if(ex){S.courses=S.courses.filter(x=>x!==ex);toast('내 코스에서 뺐어요')}
   else{S.courses.push({id:Date.now(),sel:[...c.sel],stay:{...c.stay},wait:S.wait,rest:wrOn()?S.wr.n:S.rest,area:S.area,loc:{...S.loc},date:'오늘',review:'',rsig:g});toast('내 코스에 저장했어요')}}
- else if(has('redit')){if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}if(!S.rcur)return;rcLoad();S.from=S.i==='home'?'home':'rd';S.i='confirm'}   // 코스 편집 → 기존 코스 확인(편집) 화면
- else if(has('rgo')){if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}if(!S.rcur)return;S.rask=true}   // v1.0 바로 시작하지 않고 한 번 묻기
+ else if(has('redit')){if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}if(!S.rcur)return;if(!wrOn()&&!S.active){S.rpend=true;S.rpendAct='edit';S.editId=null;S.wsrch=false;S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null;S.i='reg';toast('먼저 웨이팅 장소와 대기시간을 입력해주세요')}else {rcLoad();S.from=S.i==='home'?'home':'rd';S.i='confirm'}}   // 코스 편집 → 기존 코스 확인(편집) 화면
+ else if(has('rgo')){if(S.active){toast('진행 중인 코스가 있어요. 먼저 종료해주세요');draw();return}if(!S.rcur)return;if(!wrOn()&&!S.active){S.rpend=true;S.rpendAct='go';S.editId=null;S.wsrch=false;S.picked=false;S.wq='';S.sugg=[];S.sgst='';S.res=[];S.rstat='';S.cand=null;S.i='reg';toast('먼저 웨이팅 장소와 대기시간을 입력해주세요')}else S.rask=true}   // v1.0 바로 시작하지 않고 한 번 묻기
  else if(has('raskx')){S.rask=false}
  else if(has('rstart')){S.rask=false;if(S.active||!S.rcur){draw();return}const back=S.i;rcLoad();   // 코스 따라가기 → 바로 시작 (시간이 넘치면 편집으로)
   if(!S.sel.length||rem()<0){S.from=back==='home'?'home':'rd';S.i='confirm';toast('대기시간을 넘어요. 체류 시간이나 장소를 조정해주세요')}
@@ -1320,7 +1321,7 @@ document.addEventListener('click',e=>{
  else if(has('repick')){if(S.active)return;S.wsrch=true;S.wq='';S.sugg=[];S.sgst='';clearRes();draw();const i=document.getElementById('wq');if(i)i.focus();return}   // 선택한 장소 카드 → 그 자리에서 바로 검색
  else if(has('repickx')){S.wsrch=false;S.wq='';S.sugg=[];S.sgst='';clearRes();PL.seq++}   // 검색 취소 → 원래 선택한 장소
  else if(has('wreg')){S.rsheet=false;   // 등록하기: 웨이팅 등록 정보 저장 → 장소 담기(지도)
-  if(!S.active){if(!editing())S.wr={n:S.rest,at:Date.now(),w:S.wait,lat:S.loc.lat,lng:S.loc.lng};if(S.rpend&&S.rcur){S.rpend=false;S.top=0;S.i='rd'}else if(editing()){S.mback=S.i;S.i='map'}else{S.top=0;S.i='home'}}   // B가 추천 코스를 골라 왔으면 등록 후 그 코스 상세로
+  if(!S.active){if(!editing())S.wr={n:S.rest,at:Date.now(),w:S.wait,lat:S.loc.lat,lng:S.loc.lng};if(S.rpend&&S.rcur){S.rpend=false;S.top=0;if(S.rpendAct==='edit'){rcLoad();S.from='rd';S.i='confirm'}else{S.i='rd';S.rask=S.rpendAct==='go'}S.rpendAct=null}else if(editing()){S.mback=S.i;S.i='map'}else{S.top=0;S.i='home'}}   // B가 추천 코스를 골라 왔으면 등록 후 그 코스 상세로
   else{if(S.wr)S.wr.w=S.wait;if(S.sel.length)S.i='prog';else{S.mback=S.i;S.i='map'}}}
  else if(has('wqclr')){S.wq='';S.sugg=[];S.sgst='';clearRes();PL.seq++;draw();const i=document.getElementById('wq');if(i)i.focus();return}   // 검색어 지우기(✕)
  else if(has('mzoom')){if(KM.map)KM.map.setLevel(Math.min(14,Math.max(1,KM.map.getLevel()+ +d.mzoom)),{animate:true});return}   // 지도 확대·축소
