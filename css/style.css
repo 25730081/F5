@@ -1913,3 +1913,5 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .mp2-go svg{width:18px;height:18px}
 .mp2-p{display:flex;gap:2px;height:4px;margin:12px -14px 0}
 .mp2-p i{display:block;min-width:0;height:100%}
+/* v1.9 진행 바를 하단 메뉴 바로 위에 붙임 (사이 공백 없음) */
+.app .mp.mp2,.app[data-scr] .mp.mp2{bottom:74px}
