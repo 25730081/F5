@@ -715,7 +715,7 @@ setInterval(()=>{if(S.i!=='home'||!S.wr||!wrOn())return;const t=document.querySe
 const wrLeft=()=>Math.floor((S.wr.at+S.wr.w*60000-Date.now())/60000);   // 대기 완료까지 남은 분
 const rcHome=()=>{if(!P.length)return '';const left=wrLeft(),l=rcSorted().filter(c=>c.sel.every(k=>P[k])&&rtot(c)<=left-BUF),vis=l.slice(0,2);
  const card=c=>{const tot=rtot(c),spare=left-tot;let acc=0;
-  const bars=c.sel.map((k,j)=>{const m=ttx(k)*2+(c.stay[k]??dstay()),w=Math.max(2,m/left*100);acc+=w;return `<i style="width:${w.toFixed(1)}%;background:${colr(j)}"></i>`}).join('');
+  const bars=rseg(c).seg.map((x,j)=>{const m=x.w+x.s,w=Math.max(2,m/left*100);acc+=w;return `<i style="width:${w.toFixed(1)}%;background:${colr(j)}"></i>`}).join('');
   return `<div class="rh"><button class="rh-h" data-rcid="${c.id}" aria-label="${esc(c.t)} 자세히 보기"><b>${esc(c.t)}</b><span class="rh-sp">복귀 여유 ${fm(spare)}</span></button>
 <ol class="rh-l">${c.sel.map((k,j)=>`<li><span class="dot" style="background:${colr(j)}">${j+1}</span><span class="rh-n">${esc(P[k].n)}</span><span class="rh-m">${esc(P[k].c)} · ${(c.stay[k]??dstay())?(c.stay[k]??dstay())+'분':'잠깐 들르기'}</span></li>`).join('')}</ol>
 <div class="rh-bar" role="img" aria-label="코스 약 ${fm(tot)}, 남은 시간 ${fm(left)}">${bars}</div><p class="rh-t">이동 포함 약 ${fm(tot)} · 남은 시간 ${fm(left)}</p>
@@ -1047,7 +1047,9 @@ const rcMet=sel=>{const h=hsh(sel.map(k=>P[k].n).join('|'));return{hot:55+h%45,p
 const PIMG={};Object.values(FIX).forEach(a=>a.forEach(([c,n,im])=>{PIMG[c+'|'+n]=im}));   // 사진이 있는 장소 (images/이름.jpg)
 const pimg=k=>PIMG[P[k].c+'|'+P[k].n]||'';
 const rcImg=c=>{for(const k of c.sel){const im=pimg(k);if(im)return im}return ''};
-const rtot=c=>c.sel.reduce((s,k)=>s+ttx(k)*2+(c.stay[k]??dstay()),0);   // 도보 왕복 + 체류
+// v1.4 추천 코스 시간 = 이어서 걷기: 웨이팅 장소 → 1 → 2 → … → 웨이팅 장소 (각 장소 체류 포함)
+const rseg=c=>{let from=S.loc;const seg=c.sel.map(k=>{const w=ttx(k,from);from=P[k];return{k,w,s:c.stay[k]??dstay()}});return{seg,back:c.sel.length?ttx(c.sel[c.sel.length-1],S.loc):0}};
+const rtot=c=>{const r=rseg(c);return r.seg.reduce((a,x)=>a+x.w+x.s,0)+r.back};
 const RC={key:'',list:[]};
 function recCourses(){
  const key=S.loc.lat+','+S.loc.lng+'|'+S.wait+'|'+P.length+'|'+rcArea();if(RC.key===key)return RC.list;
@@ -1076,12 +1078,13 @@ const rcCard=(c,i)=>{const on=rbmOn(c),tot=rtot(c),left=rcLeft(),sp=left-BUF-tot
  return `<div class="rcf"><button class="rcf-b" data-rcid="${c.id}" aria-label="${esc(c.t)} · ${c.sel.length}곳 · 약 ${fm(tot)} · 코스 자세히 보기">
 <b class="rcf-t">${esc(c.t)}</b>
 <span class="rcf-r">${c.sel.map((k,j)=>`<span><i class="dot" style="background:${colr(j)}">${j+1}</i>${esc(P[k].n)}</span>`).join('<em aria-hidden="true">→</em>')}</span>
-<span class="rcf-bar" aria-hidden="true">${c.sel.map((k,j)=>`<i style="width:${((ttx(k)*2+(c.stay[k]??dstay()))/Math.max(1,left)*100).toFixed(1)}%;background:${colr(j)}"></i>`).join('')}</span>
+<span class="rcf-bar" aria-hidden="true">${rseg(c).seg.map((x,j)=>`<i style="width:${((x.w+x.s)/Math.max(1,left)*100).toFixed(1)}%;background:${colr(j)}"></i>`).join('')}</span>
 <span class="rcf-m"><span>${c.sel.map(k=>esc(P[k].c)).filter((v,i2,a2)=>a2.indexOf(v)===i2).join(' · ')} · 약 ${fm(tot)}</span>${wrOn()?`<span class="${sp>=0?'ok':'warn'}">${sp>=0?'복귀 여유 '+fm(sp):'시간이 빠듯해요'}</span>`:`<span class="rcf-mt">${REVI}재방문 ${c.m.rev}%</span>`}</span></button>
 <button class="rcc-bm rcf-bm${on?' on':''}" data-rbm="${c.id}" aria-pressed="${on}" aria-label="${esc(c.t)} 내 코스에 ${on?'저장 해제':'저장'}">${BMK(on)}</button></div>`};
 // 웨이팅 전: 돋보기로 동네·장소를 검색해서 그 주변 추천 코스 보기
 const SRCHI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
 const RCS={t:null,seq:0};
+const LOCI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
 function rcSuggest(){clearTimeout(RCS.t);const q=(S.rcq||'').trim();if(!q){S.rcsg=[];paintRcs();return}
  const loc=AREAS.filter(a=>a.n.includes(q)).slice(0,4).map(a=>({n:a.n,addr:'동네',lat:a.lat,lng:a.lng}));
  const pl=P.filter(p=>p.n.includes(q)).slice(0,4).map(p=>({n:p.n,addr:p.addr||p.c,lat:p.lat,lng:p.lng}));
@@ -1090,23 +1093,30 @@ function rcSuggest(){clearTimeout(RCS.t);const q=(S.rcq||'').trim();if(!q){S.rcs
 const rcsHtml=()=>!(S.rcq||'').trim()?'':S.rcsg&&S.rcsg.length?`<ul class="rcs-l">${S.rcsg.map((r,i)=>`<li><button data-rcpick="${i}"><b>${esc(r.n)}</b><span>${esc(r.addr||'')}</span></button></li>`).join('')}</ul>`:'<p class="sub rcs-none">검색 결과가 없어요. 동네 이름(예: 성수동)이나 장소 이름으로 찾아보세요</p>';
 const paintRcs=()=>{const el=document.getElementById('rcsbox');if(el)el.innerHTML=rcsHtml()};
 const rcScr=()=>{const on=wrOn(),l=rcSorted();
- const head=on?`<div class="tb th"><h2>추천 코스</h2></div>`
-  :`<div class="tb th"><h2>추천 코스</h2><button class="ibx rcs-btn${S.rcs?' on':''}" data-rcs="1" aria-expanded="${!!S.rcs}" aria-label="동네·장소 검색">${SRCHI}</button></div>`;
+ const head=`<div class="tb th"><h2>추천 코스</h2></div>`;
  const ctx=on?`<div class="rcx">${UI.pin}<span><b>${esc(S.wr.n)}</b> 주변 · 남은 <b class="b">${fm(rcLeft())}</b></span><small>대기 ${fm(S.wr.w)}</small></div>`
-  :`<div class="rcx">${UI.pin}<span>${rcArea()?`<b>${esc(rcArea())}</b> 주변 추천 코스`:'<b>내 주변</b> 추천 코스'}</span>${S.rcPick?'<button class="rcx-x" data-rcclr="1">내 위치로</button>':''}</div>`;
- const srch=!on&&S.rcs?`<div class="rcs"><label class="fsr"><span class="vh">동네·장소 검색</span>${SRCHI}<input id="rcq" type="search" placeholder="동네나 장소 이름 (예: 성수동, 서울숲)" value="${esc(S.rcq||'')}" autocomplete="off" enterkeyhint="search"></label><div id="rcsbox">${rcsHtml()}</div></div>`:'';
+  :`<div class="rcx2"><label class="rcx2-f"><span class="vh">동네·장소 검색</span>${SRCHI}<input id="rcq" type="search" placeholder="${esc(rcArea()?rcArea()+' 주변 추천 코스':'내 주변 추천 코스')}" value="${esc(S.rcq||'')}" autocomplete="off" enterkeyhint="search"></label><button class="rcx2-loc" data-rcgeo="1" aria-label="현재 위치 주변 코스 보기">${LOCI}</button></div><div id="rcsbox">${rcsHtml()}</div>`;
+ const srch='';
  return frame(`${head}${srch}${ctx}
 <div class="rc-tabs" role="tablist" aria-label="추천 기준">${RTABS.map(([v,t])=>`<button role="tab" class="mchip${S.rtab==v?' on':''}" aria-selected="${S.rtab==v}" data-rtab="${v}">${t}</button>`).join('')}</div>
 ${S.sel.length?`<button class="rc-resume" data-go="map"><span>담던 장소 <b>${S.sel.length}곳</b> · 이어서 만들기</span>${UI.chev}</button>`:''}
 <div class="rcl">${!P.length?'<div class="rcc sk"></div><div class="rcc sk"></div>':l.length?l.map(rcCard).join(''):'<div class="box sub c">주변에 추천할 코스가 아직 없어요.<br>'+(on?'대기시간을 늘리거나 지도에서 직접 담아보세요.':'다른 동네를 검색해보세요.')+'</div>'}</div>`)};
 // 코스 상세: 큰 사진 · 제목 · 장소 수/소요 시간 · 재방문 · 코스 순서 · [코스 편집 | 코스 따라가기]
-const rdScr=()=>{const c=S.rcur;if(!c||!c.sel.every(k=>P[k]))return rcScr();const im=rcImg(c),k0=im?c.sel.find(k=>pimg(k)):c.sel[0],tot=rtot(c);
- return frame(`<div class="rd-hero">${rcPh(k0,'rd-ph')}${backBtn('rc','추천 코스')}</div>
-<h2 class="rd-t">${esc(c.t)}</h2>
-<div class="rd-meta"><span>${HI.pin}${c.sel.length}곳 · 약 ${fm(tot)}</span><span>${REVI}재방문 ${c.m.rev}%</span></div>
-${(wrOn()||S.active)&&tot>S.wait-BUF?`<p class="rd-warn">대기 ${fm(S.wait)} 안에 다녀오기 빠듯해요 · 코스 편집에서 체류 시간이나 장소를 조정해주세요</p>`:''}
-<h3 class="sec3">코스 순서</h3>
-<ol class="rd-list">${c.sel.map((k,j)=>{const p=P[k];return `<li class="rd-li${S.rdf===k?' f':''}"><div class="rd-r"><span class="rd-n">${j+1}</span><button class="rd-b" data-rdf="${k}" aria-expanded="${S.rdf===k}" aria-label="${esc(p.n)} 장소 설명 ${S.rdf===k?'접기':'보기'}">${rcPh(k,'rd-th')}<span class="rd-tx"><b>${esc(p.n)}</b><span>약 ${ttx(k)*2}분 소요 · 체류 ${c.stay[k]??dstay()}분</span></span></button><a class="rd-go" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${S.rdf===k?dtl(k):''}</li>`}).join('')}</ol>`,
+// v1.4 코스 상세 (G1): 제목 · 칩 · (웨이팅 중) 복귀 안내 · 시간표 타임라인 · 장소를 누르면 설명
+const hm=ms=>{const d=new Date(ms);return `${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
+const rdScr=()=>{const c=S.rcur;if(!c||!c.sel.every(k=>P[k]))return rcScr();const r=rseg(c),tot=rtot(c),on=wrOn(),on2=on&&!S.active,on3=rbmOn(c);
+ let t=Date.now();const end=on?S.wr.at+S.wr.w*60000:0;
+ const row=(tm,cls,body)=>`<li class="gt-r ${cls}">${on2?`<span class="gt-tm">${tm}</span>`:''}<div class="gt-c"><i class="gt-d"></i>${body}</div></li>`;
+ let html=row(hm(t),'st',`<p class="gt-l"><b>${on2?'지금 출발':'웨이팅 장소에서 출발'}</b><span> · 첫 장소까지 도보 ${r.seg[0].w}분</span></p>`);
+ r.seg.forEach((x,j)=>{t+=x.w*60000;const p=P[x.k],nx=r.seg[j+1],f=S.rdf===x.k;
+  html+=row(hm(t),`pl" style="--pc:${colr(j)}`,`<div class="gt-card${f?' f':''}" style="--pc:${colr(j)}"><div class="gt-cr"><button class="gt-b" data-rdf="${x.k}" aria-expanded="${f}" aria-label="${esc(p.n)} 장소 설명 ${f?'접기':'보기'}">${cic(p.c)}<span class="gt-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${x.s?'머무는 '+x.s+'분':'잠깐 들르기'}</span></span></button><a class="gt-go" href="${esc(kakaoLink(x.k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${f?dtl(x.k):''}</div><p class="gt-w">↓ ${nx?'다음 장소까지':'웨이팅 장소까지'} 도보 ${nx?nx.w:r.back}분</p>`);
+  t+=x.s*60000});
+ t+=r.back*60000;const spare=on?Math.round((end-t)/60000):0;
+ html+=row(hm(t),'bk',`<p class="gt-l"><b>웨이팅 장소 복귀</b>${on2?`<span class="${spare>=BUF?'ok':'warn'}"> · ${spare>=0?'여유 '+fm(spare):fm(-spare)+' 늦어요'}</span>`:''}</p>`);
+ return frame(`<div class="gt-top">${backBtn('rc','추천 코스')}<button class="gt-bm${on3?' on':''}" data-rbm="${c.id}" aria-pressed="${on3}" aria-label="${esc(c.t)} 내 코스에 ${on3?'저장 해제':'저장'}">${BMK(on3)}</button></div>
+<h2 class="gt-t">${esc(c.t)}</h2><div class="gt-chips"><span>${c.sel.length}곳</span><span>약 ${fm(tot)}</span><span class="b">재방문 ${c.m.rev}%</span></div>
+${on2?`<p class="gt-ok${spare<BUF?' warn':''}">지금 출발하면 <b>${ampm2(t)}</b> 복귀 · 입장 ${ampm2(end)}까지 <b class="g">${spare>=0?fm(spare)+' 여유':fm(-spare)+' 부족'}</b></p>`:''}
+<ol class="gt${on2?'':' nt'}">${html}</ol>`,
  `<div class="duo"><button class="btn g" data-redit="1">코스 편집</button><button class="btn" data-rgo="1">코스 따라가기</button></div>`)};
 const rcLoad=()=>{const c=S.rcur;resetBuild();S.sel=c.sel.filter(k=>P[k]);c.sel.forEach(k=>{if(c.stay[k]!=null)S.stay[k]=c.stay[k]})};   // 추천 코스 → 지금 만드는 코스
 
@@ -1320,6 +1330,7 @@ document.addEventListener('click',e=>{
  else if(has('rtab'))S.rtab=d.rtab;
  else if(has('rcs')){S.rcs=!S.rcs;if(S.rcs)setTimeout(()=>{const i=document.getElementById('rcq');if(i)i.focus()},30)}   // v1.3 추천 코스 검색 열기/닫기
  else if(has('rcpick')){const r=(S.rcsg||[])[+d.rcpick];if(!r)return;if(!S.rcHome)S.rcHome={lat:S.loc.lat,lng:S.loc.lng};S.rcPick={n:r.n.replace(/\s*\(.*?\)\s*/g,'').slice(0,14),lat:r.lat,lng:r.lng};S.loc={lat:r.lat,lng:r.lng};S.area=areaLabel(S.loc);GC.clear();S.rcs=false;S.rcq='';S.rcsg=[]}
+ else if(has('rcgeo')){if(!navigator.geolocation){toast('이 기기에서는 현재 위치를 쓸 수 없어요');draw();return}toast('현재 위치를 찾는 중이에요');navigator.geolocation.getCurrentPosition(p=>{S.rcPick=null;S.rcHome=null;S.rcq='';S.rcsg=[];S.loc={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)};S.area=areaLabel(S.loc);GC.clear();draw()},()=>{toast('위치를 가져오지 못했어요. 위치 권한을 확인해주세요');draw()},{enableHighAccuracy:true,timeout:8000})}   // v1.4 현재 위치 주변 코스
  else if(has('rcclr')){S.rcPick=null;S.rcq='';S.rcsg=[];if(S.rcHome){S.loc={...S.rcHome};S.area=areaLabel(S.loc);GC.clear();S.rcHome=null}}   // 추천 코스: 요즘 뜨는 / 인기 많은 / 재방문 높은
  else if(has('rcid')){const c=recCourses().find(x=>x.id==d.rcid);if(!c)return;S.rcur={...c,sel:[...c.sel],stay:{...c.stay}};
   S.top=0;S.rdf=null;S.i='rd'}   // v1.1 웨이팅 전에도 코스 상세는 바로 보기 (편집·따라가기를 누를 때 웨이팅 입력)
