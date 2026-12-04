@@ -1743,3 +1743,71 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .rhc .rh2-b .btn.g{padding:0 16px}
 .rgs.still .rs-p{animation:none}
 .rgs-p:has(.hx-sg:not(:empty)) .hx-qk{display:none}
+
+/* ===== v1.8 온보딩 3장 (그림 버전: 위 진행 막대 · 제목 · 설명 · 그림 · 아래 큰 버튼) ===== */
+.ob3{background:#fff}
+.ob3-top{flex:none;display:flex;align-items:center;gap:14px;padding:12px 22px 0}
+.ob3-pg{flex:1;display:flex;gap:6px}
+.ob3-pg button{flex:1;height:24px;padding:0;border:0;background:none;position:relative}
+.ob3-pg button::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:99px;background:#E3E8F4;transition:background .2s}
+.ob3-pg button.on::before{background:var(--rb)}
+.ob3-pg button:focus-visible{outline:2px solid var(--nv);outline-offset:2px}
+.ob3-top .ob-skip{flex:none;padding:0 4px;color:var(--gb)}
+.ob3-tx{flex:none;padding:30px 26px 0;text-align:left}
+.ob3-tx h1{font-size:31px;line-height:1.32;letter-spacing:-1.2px;color:#141B33}
+.ob3-tx p{margin-top:14px;font-size:17px;line-height:1.6;font-weight:500;color:#3D4A70}
+.ob3 .ob3-art{flex:1;min-height:0;padding:16px 26px 8px}
+.ob3-art svg{display:block;width:100%;height:100%;max-height:420px;font-family:"Pretendard","Noto Sans KR",sans-serif}
+.ob3-bot{flex:none;padding:12px 22px calc(30px + env(safe-area-inset-bottom,0px))}
+.ob3-btn{display:block;width:100%;height:58px;border:0;border-radius:16px;background:var(--rb);color:#fff;font-size:18px;font-weight:800;letter-spacing:-.3px}
+.ob3-btn:active{background:#3558C8}
+.ob3-btn:focus-visible{outline:2px solid var(--nv);outline-offset:3px}
+@media (max-height:700px){.ob3-tx{padding-top:18px}.ob3-tx h1{font-size:26px}.ob3-tx p{font-size:15.5px;margin-top:10px}.ob3 .ob3-art{padding-top:8px}.ob3-bot{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== v1.8 위치 동의 팝업: 처음 한 번만 올라오는 효과 (다시 그릴 때 깜빡임 없음) ===== */
+.lcw.still .rs-p{animation:none}
+
+/* ===== v1.8 홈 추천 코스 캐러셀 아래 점: 누르면 그 코스로 ===== */
+.rhc-dots{gap:0}
+.rhc-dots button{position:relative;width:22px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .2s}
+.rhc-dots button::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:99px;background:#C5CEE3;transition:width .2s,margin .2s,background .2s}
+.rhc-dots button.on{width:34px}
+.rhc-dots button.on::before{width:20px;margin-left:-10px;background:var(--rb)}
+.rhc-dots button:focus-visible{outline:2px solid var(--nv);outline-offset:-2px;border-radius:8px}
+
+/* ===== v1.8 홈 '취향대로 골라보기' 주제 칩: 마우스로 끌어서 밀기 ===== */
+.ths .nr-chips{cursor:grab}
+.ths .nr-chips.drag{cursor:grabbing;user-select:none}
+.ths .nr-chips.drag .mchip{pointer-events:none}
+
+/* ===== v1.8 코스 탭: 전체 n개 · 정렬 · 깔때기 필터 ===== */
+.rc-fb{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.rcx2~.rc-fb{margin-top:10px}
+.rc-n{flex:1;font-size:15px;font-weight:700;color:var(--gb)}
+.rc-n b{font-weight:900;color:var(--nv)}
+.rc-fb .dd{box-shadow:none;border:1px solid #E1E7F5}
+.rc-fl{position:relative;flex:none;width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid #E1E7F5;border-radius:12px;background:#fff;color:var(--nv)}
+.rc-fl svg{width:20px;height:20px}
+.rc-fl.on{border-color:#AFC0F2;background:#F2F5FF;color:var(--rb)}
+.rc-fl i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--rb);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.rfs.still .rs-p{animation:none}
+.rfs-p{padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+.rfs-tabs{display:flex;border-bottom:1px solid #E6EAF4;margin:4px -20px 0;padding:0 20px}
+.rfs-tabs button{flex:1;height:50px;padding:0;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font-size:16px;font-weight:700;color:var(--gb)}
+.rfs-tabs button.on{border-bottom-color:var(--nv);color:var(--nv);font-weight:800}
+.rfs-tabs b{display:inline-block;min-width:20px;height:20px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--rb);color:#fff;font-size:12px;line-height:20px;vertical-align:1px}
+.rfs-o{display:flex;flex-wrap:wrap;gap:8px;min-height:120px;align-content:flex-start;padding:18px 0 22px}
+.rfs-o .mchip{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rfs-o .cic{width:22px;height:22px}
+.rfs-b{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.rfs-b .btn.g{padding:0 22px}
+.rfs-b .btn[disabled]{opacity:.5;box-shadow:none}
+
+/* ===== v1.8 코스 탭 카드: 작은 동그라미 점선 · '복귀' 위도 점선 · 따라가기 | 저장 · 위 연필(편집) ===== */
+.rcf2 .rt-bk{background:radial-gradient(circle,#C3CAD9 0 2.6px,transparent 3px) 0 50%/9px 100% repeat-x;margin-left:2px}
+.rcf2 .rt-hd{width:100%;height:26px;border-radius:0;background:radial-gradient(circle,#C3CAD9 0 2.6px,transparent 3px) 0 50%/9px 6px repeat-x;box-shadow:none}
+.rcf2 .rt-end .rt-tr{margin-left:-2px}
+.rcf2-b{grid-template-columns:1fr auto}
+.rcf2-b .rcf2-bm{width:52px;padding:0;display:grid;place-items:center;color:var(--nv)}
+.rcf2-b .rcf2-bm.on{color:var(--rb)}
+.rcf-ed{color:var(--nv)}
