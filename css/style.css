@@ -1539,3 +1539,60 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .rcf-bm{top:12px;right:12px;width:42px;height:42px;border-radius:12px;background:#F3F6FE;box-shadow:none}
 .rcf-bm svg{width:20px;height:20px}
 .rcf-bm.on{color:var(--rb)}
+
+/* ===== v1.4 코스 상세 (G1 시간표) ===== */
+.app[data-scr=rd] .body{padding-top:0}
+.gt-top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.gt-top .back{margin:0;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(31,45,91,.10)}
+.gt-bm{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff;color:var(--nv);box-shadow:0 4px 14px rgba(31,45,91,.10)}
+.gt-bm.on{color:var(--rb)}
+.gt-bm svg{width:20px;height:20px}
+.gt-t{margin:0;font-size:25px;font-weight:900;letter-spacing:-.9px;line-height:1.28;color:var(--nv);word-break:keep-all}
+.gt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.gt-chips span{padding:5px 11px;border-radius:99px;background:#fff;border:1px solid #E1E7F5;font-size:13px;font-weight:700;color:var(--nv)}
+.gt-chips span.b{border-color:transparent;background:var(--lb);color:#3558C8;font-weight:800}
+.gt-ok{margin:0 0 18px;padding:12px 14px;border-radius:18px;background:var(--okbg);font-size:14px;color:var(--nv);word-break:keep-all}
+.gt-ok b.g{color:#1F7A47}
+.gt-ok.warn{background:var(--warnbg)}
+.gt-ok.warn b.g{color:var(--warn)}
+.gt{position:relative;margin:0 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.gt::before{content:"";position:absolute;left:59px;top:12px;bottom:12px;border-left:2px dashed #C9D3EC}
+.gt.nt::before{left:5px}
+.gt-r{display:grid;grid-template-columns:44px 1fr;gap:10px}
+.gt.nt .gt-r{grid-template-columns:1fr}
+.gt-tm{padding-top:2px;font-size:13px;font-weight:800;color:var(--nv);font-variant-numeric:tabular-nums}
+.gt-r.pl .gt-tm{padding-top:22px}
+.gt-r.bk .gt-tm{color:var(--rb)}
+.gt-c{position:relative;padding-left:22px;min-width:0}
+.gt-d{position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--nv);box-sizing:border-box}
+.gt-r.pl .gt-d{top:25px;border:0;background:var(--pc,var(--rb));box-shadow:0 0 0 3px var(--wb)}
+
+.gt-r.bk .gt-d{border:0;background:var(--rb)}
+.gt-l{margin:0;font-size:14px;color:var(--nv)}
+.gt-l span{font-size:12.5px;color:var(--gb)}
+.gt-l .ok{color:#1F7A47;font-weight:700}
+.gt-l .warn{color:var(--warn);font-weight:700}
+.gt-card{border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(31,45,91,.06);overflow:hidden}
+.gt-cr{display:flex;align-items:center;gap:4px;padding:8px 4px 8px 10px}
+.gt-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:0;border:0;background:none;color:var(--nv);text-align:left}
+.gt-b .cic{width:42px;height:42px}
+.gt-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.gt-tx b{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt-tx span{font-size:12.5px;color:var(--gb)}
+.gt-go{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#7D89A8}
+.gt-go svg{width:20px;height:20px}
+.gt-card .dti{margin:0 10px 10px}
+.gt-w{margin:8px 0 0 4px;font-size:12px;color:var(--gb)}
+/* 추천 코스(웨이팅 전): '○○ 주변 추천 코스' 검색바 + 현재 위치 버튼 */
+.rcx2{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.rcx2-f{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(31,45,91,.06);color:var(--rb)}
+.rcx2-f:focus-within{box-shadow:0 0 0 2px rgba(65,105,225,.35)}
+.rcx2-f svg{flex:none;width:20px;height:20px}
+.rcx2-f input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;font-size:16px;font-weight:700;color:var(--nv)}
+.rcx2-f input::placeholder{color:var(--nv);font-weight:700}
+.rcx2-f input:focus::placeholder{color:#A5B1CC;font-weight:500}
+.rcx2-loc{flex:none;width:50px;height:50px;display:grid;place-items:center;padding:0;border:0;border-radius:18px;background:#fff;color:var(--rb);box-shadow:0 4px 14px rgba(31,45,91,.06)}
+.rcx2-loc:active{background:var(--lb)}
+#rcsbox:not(:empty){margin:0 0 12px}
+#rcsbox:empty+.rc-tabs,.rcx2+#rcsbox:empty{margin-top:0}
+.rcx2~.rc-tabs{margin-top:10px}
