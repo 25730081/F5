@@ -1597,12 +1597,8 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 #rcsbox:empty+.rc-tabs,.rcx2+#rcsbox:empty{margin-top:0}
 .rcx2~.rc-tabs{margin-top:10px}
 
-/* 웨이팅 후 홈 · 히어로 바탕 박스 (연한 푸른 계열) */
-.hero2.hero2-wr{margin:8px -8px 0;padding:20px 16px;border:1px solid #D6E0FB;border-radius:26px;background:linear-gradient(165deg,#F0F4FF 0%,#E3EBFF 100%);overflow:hidden}
-.hero2-wr .h2-copy.wh{padding-top:0}
-.hero2-wr .wh-bar{background:#fff}
 /* 웨이팅 후 홈 · 'n시간 nn분 남았어요' 한 줄 ('남았어요'는 조금 작게) */
-.wh-u{font-size:.7em;font-weight:900;letter-spacing:-1.2px;color:var(--nv)}
+.wh-u{font-size:.76em;font-weight:900;letter-spacing:-1.2px;color:var(--nv)}
 /* 웨이팅 후 홈 · 바로 따라갈 수 있는 코스: 홈2 노선도형 */
 .rh2{gap:16px;padding:18px;border:1px solid var(--line);box-shadow:none}
 .rh-tt{flex:none;font-size:13px;font-weight:600;color:var(--gb)}
@@ -1612,9 +1608,18 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .rt-tr{display:flex;align-items:center;margin:0 0 8px}
 .rt .dot{position:relative;z-index:1;width:26px;height:26px;font-size:13px;font-style:normal;box-shadow:0 0 0 3px #fff}
 .rt-ln{display:block;flex:1;height:6px;margin-left:-2px}
-.rt-bk{background:repeating-linear-gradient(90deg,#8FD0A0 0 6px,transparent 6px 10px)}
-.rt-bkt{flex:none;padding-left:4px;font-size:11.5px;font-weight:700;font-style:normal;color:#1F7A47}
+.rt-bk{background:repeating-linear-gradient(90deg,#C3CAD9 0 6px,transparent 6px 10px)}
+.rt-bkt{flex:none;padding-left:4px;font-size:11.5px;font-weight:700;font-style:normal;color:var(--gb)}
 .rt-n{padding-right:6px;font-size:14.5px;font-weight:800;letter-spacing:-.3px;color:var(--nv);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt-m{padding-right:6px;font-size:12.5px;color:var(--gb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rh2-b{grid-template-columns:auto 1fr}
 .rh2-b .btn.g{padding:0 20px}
+/* 웨이팅 후 홈 · 대기 막대: 위에 '지금 h:mm' 말풍선 */
+.wh-bar{height:10px;margin-top:46px;background:#E8EDFF}
+.wh-bar b{width:16px;height:16px;margin:-8px 0 0 -8px;border:0;background:var(--rb)}
+.wh-now{position:absolute;bottom:calc(100% + 9px);padding:4px 10px;border-radius:99px;background:var(--nv);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+/* 코스 탭 메인 · 홈 추천 코스와 같은 노선도형 카드 + 저장 버튼 */
+.rcf2{margin:0}
+.rcf2-h{display:flex;align-items:center;gap:8px}
+.rcf2-h .rh-h{flex:1;min-width:0}
+.rcf2 .rcf-bm{position:static;flex:none;width:36px;height:36px;margin:-6px -6px -6px 0}
