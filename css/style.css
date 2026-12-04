@@ -1596,3 +1596,25 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 #rcsbox:not(:empty){margin:0 0 12px}
 #rcsbox:empty+.rc-tabs,.rcx2+#rcsbox:empty{margin-top:0}
 .rcx2~.rc-tabs{margin-top:10px}
+
+/* 웨이팅 후 홈 · 히어로 바탕 박스 (연한 푸른 계열) */
+.hero2.hero2-wr{margin:8px -8px 0;padding:20px 16px;border:1px solid #D6E0FB;border-radius:26px;background:linear-gradient(165deg,#F0F4FF 0%,#E3EBFF 100%);overflow:hidden}
+.hero2-wr .h2-copy.wh{padding-top:0}
+.hero2-wr .wh-bar{background:#fff}
+/* 웨이팅 후 홈 · 'n시간 nn분 남았어요' 한 줄 ('남았어요'는 조금 작게) */
+.wh-u{font-size:.7em;font-weight:900;letter-spacing:-1.2px;color:var(--nv)}
+/* 웨이팅 후 홈 · 바로 따라갈 수 있는 코스: 홈2 노선도형 */
+.rh2{gap:16px;padding:18px;border:1px solid var(--line);box-shadow:none}
+.rh-tt{flex:none;font-size:13px;font-weight:600;color:var(--gb)}
+.rt{margin:0;padding:0;list-style:none;display:flex;overflow-x:auto;scrollbar-width:none}
+.rt::-webkit-scrollbar{display:none}
+.rt-s{flex:1 1 0;min-width:88px;display:flex;flex-direction:column;gap:2px}
+.rt-tr{display:flex;align-items:center;margin:0 0 8px}
+.rt .dot{position:relative;z-index:1;width:26px;height:26px;font-size:13px;font-style:normal;box-shadow:0 0 0 3px #fff}
+.rt-ln{display:block;flex:1;height:6px;margin-left:-2px}
+.rt-bk{background:repeating-linear-gradient(90deg,#8FD0A0 0 6px,transparent 6px 10px)}
+.rt-bkt{flex:none;padding-left:4px;font-size:11.5px;font-weight:700;font-style:normal;color:#1F7A47}
+.rt-n{padding-right:6px;font-size:14.5px;font-weight:800;letter-spacing:-.3px;color:var(--nv);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-m{padding-right:6px;font-size:12.5px;color:var(--gb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh2-b{grid-template-columns:auto 1fr}
+.rh2-b .btn.g{padding:0 20px}
