@@ -1834,3 +1834,82 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .rcf2-b .btn.rcf2-bm{padding:0;display:grid;place-items:center}
 .rc-fb .dd select{text-align:center;text-align-last:center}
 .gt.cf-gt{margin-top:20px}
+
+/* ===== v1.9 헤더 알림: 동그라미 배경 없이 아이콘만 ===== */
+.bellb{background:none;box-shadow:none;border-radius:12px}
+.bellb svg{width:24px;height:24px}
+.bellb.on{box-shadow:none;color:var(--rb)}
+.bellb:focus-visible{outline:2px solid var(--rb);outline-offset:2px}
+
+/* ===== v1.9 홈 주변 인기 장소: 담기 왼쪽 관심 공간 하트 ===== */
+.nr-fav{flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;margin-right:2px;border:0;border-radius:50%;background:none;color:#9AA6C4}
+.nr-fav svg{width:22px;height:22px}
+.nr-fav.on{color:#F0384B}
+.nr-fav:active{background:#F3F6FE}
+.nr-fav:focus-visible{outline:2px solid var(--rb);outline-offset:1px}
+
+/* ===== v1.9 코스 탭 정렬 드롭다운 (버튼·목록 같은 폭 · 가운데 정렬) ===== */
+.rsd{position:relative;flex:none}
+.rsd-b{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:116px;height:42px;padding:0 10px 0 14px;border:1px solid #E1E7F5;border-radius:99px;background:#fff;color:var(--nv);font-size:13.5px;font-weight:700;white-space:nowrap}
+.rsd-b span{flex:1;text-align:center}
+.rsd-b svg{flex:none;width:16px;height:16px;transition:transform .15s}
+.rsd.open .rsd-b{border-color:#AFC0F2}
+.rsd.open .rsd-b svg{transform:rotate(180deg)}
+.rsd-bg{position:fixed;inset:0;z-index:20;padding:0;border:0;background:transparent;cursor:default}
+.rsd-m{position:absolute;right:0;top:calc(100% + 6px);z-index:21;width:116px;padding:6px;border:1px solid #E1E7F5;border-radius:16px;background:#fff;box-shadow:0 12px 28px rgba(31,45,91,.14);display:flex;flex-direction:column;gap:2px}
+.rsd-m button{display:block;width:100%;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--gb);font-size:13.5px;font-weight:700;text-align:center;white-space:nowrap}
+.rsd-m button.on{background:#F2F5FF;color:var(--rb);font-weight:800}
+.rsd-m button:active{background:#F3F6FE}
+.rsd-b:focus-visible,.rsd-m button:focus-visible{outline:2px solid var(--rb);outline-offset:1px}
+
+/* ===== v1.9 추천 코스 카드 (코스 탭 · 홈 · 마이페이지 공통): 제목 옆에 바로 시간 · 오른쪽 위 > ===== */
+.rcf2 .rh-h{justify-content:flex-start;align-items:baseline}
+.rcf2 .rh-h b{flex:0 1 auto}
+.rcf-go{color:var(--nv)}
+.rcf-go svg{width:20px;height:20px}
+.rhc .rcf2-b .btn.rcf2-bm{padding:0}
+.mcd2>.rh{border:0;border-radius:0;box-shadow:none;background:none}
+.mcd2 .rcf2-h{gap:6px}
+.mcd2 .mcd-live{flex:none}
+.mcd2-m{margin:-8px 0 0;font-size:12.5px;color:var(--gb)}
+
+/* ===== v1.9 코스 진행 중 홈 히어로 (T2): 대기 막대 = 코스 막대 + 사람 ===== */
+.whc{margin-top:44px}
+.whc-bar{position:relative;display:flex;align-items:center;gap:3px;height:12px}
+.whc-s{display:block;min-width:0;height:12px;border-radius:99px}
+.whc-s.pre{background:#D5DCEC}
+.whc-s.walk{border-radius:0;background:radial-gradient(circle,#C3CAD9 0 2.2px,transparent 2.6px) 0 50%/7px 100%;background-repeat:space no-repeat}
+.whc-s.rest{background:#E8EDF7}
+.whc-man{position:absolute;bottom:2px;width:28px;margin-left:-14px;transform:scaleX(-1);transition:left .6s ease}
+.whc-man svg{display:block}
+.whc-man::after{content:"";position:absolute;left:3px;right:3px;bottom:-6px;height:6px;border-radius:50%;background:rgba(31,45,91,.22);z-index:-1}
+.whc-row{position:relative;height:18px}
+.whc-row span{position:absolute;top:0;transform:translateX(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.whc-nm{margin-top:9px;font-size:12.5px;font-weight:800;color:var(--nv)}
+.whc-du{margin-top:2px;font-size:12.5px;font-weight:800;color:var(--gb)}
+.whc+.wh-tm{margin-top:14px}
+.whc-card{margin-top:18px;padding:18px 16px;border-radius:22px;background:#fff;box-shadow:0 12px 28px rgba(65,105,225,.12);text-align:center}
+.whc-card>b{display:block;font-size:20px;font-weight:900;letter-spacing:-.6px;color:var(--nv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whc-card p{margin:4px 0 0;font-size:14px;color:var(--gb);word-break:keep-all}
+.whc-card p b{color:var(--rb)}
+
+/* ===== v1.9 코스 진행 바 (U1): 지금 할 일 크게 · 복귀까지 · 아래 진행 막대 ===== */
+.mp.mp2{flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:12px 14px 0;border:1px solid #E1E7F5;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(31,45,91,.12);overflow:hidden}
+.mp.mp2.warn{border-color:var(--warn)}
+.mp.mp2.err{border-color:var(--err)}
+.mp2-r{display:flex;align-items:center;gap:12px}
+.mp2-ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#E8EDFF;color:var(--rb)}
+.mp2-ic[style]{background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.mp2-ic svg{width:22px;height:22px}
+.mp2-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mp2-k{font-size:12.5px;font-weight:700;color:var(--gb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp.warn .mp2-k{color:var(--warn)}
+.mp.err .mp2-k{color:var(--err)}
+.mp2-t{font-size:16px;font-weight:900;letter-spacing:-.3px;color:var(--nv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp2-l{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.mp2-l span{font-size:12px;font-weight:700;color:var(--gb)}
+.mp2-l b{font-size:15px;font-weight:900;color:var(--rb);white-space:nowrap}
+.mp2-go{flex:none;display:grid;color:#9AA6C4}
+.mp2-go svg{width:18px;height:18px}
+.mp2-p{display:flex;gap:2px;height:4px;margin:12px -14px 0}
+.mp2-p i{display:block;min-width:0;height:100%}
