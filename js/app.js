@@ -1050,7 +1050,7 @@ const rcImg=c=>{for(const k of c.sel){const im=pimg(k);if(im)return im}return ''
 const rtot=c=>c.sel.reduce((s,k)=>s+ttx(k)*2+(c.stay[k]??dstay()),0);   // 도보 왕복 + 체류
 const RC={key:'',list:[]};
 function recCourses(){
- const key=S.loc.lat+','+S.loc.lng+'|'+S.wait+'|'+P.length;if(RC.key===key)return RC.list;
+ const key=S.loc.lat+','+S.loc.lng+'|'+S.wait+'|'+P.length+'|'+rcArea();if(RC.key===key)return RC.list;
  const W=S.wait,ds=dstay(W),maxW=Math.min(20,Math.max(4,Math.floor((W-BUF)/4)));   // 편도 도보 한도(분)
  const near=P.map((p,k)=>k).filter(k=>dkm(S.loc,P[k])<=2.5).map(k=>[k,ttx(k)]).filter(([,w])=>w<=maxW).sort((a,b)=>a[1]-b[1]);
  const out=[],seen=new Set(),used=new Set();
@@ -1061,7 +1061,7 @@ function recCourses(){
    if(w*2+s>left)s=Math.floor((left-w*2)/10)*10;if(s<ds)return;
    sel.push(k);stay[k]=s;left-=w*2+s});
   if(sel.length<2)return;const sig=[...sel].sort((a,b)=>a-b).join(',');if(seen.has(sig))return;seen.add(sig);sel.forEach(k=>used.add(k));
-  out.push({id:tp.id,t:`${S.area} ${tp.t} 코스`,sel,stay,m:rcMet(sel)})});
+  out.push({id:tp.id,t:`${rcArea()?rcArea()+' ':'내 주변 '}${tp.t} 코스`,sel,stay,m:rcMet(sel)})});
  RC.key=key;RC.list=out;return out}
 const rcSorted=()=>[...recCourses()].sort((a,b)=>S.rtab=='pop'?b.m.pop-a.m.pop:S.rtab=='rev'?b.m.rev-a.m.rev:b.m.hot-a.m.hot);
 const rsig=c=>c.sel.map(k=>pkey(P[k])).join('>');
@@ -1069,14 +1069,36 @@ const rbmOn=c=>{const g=rsig(c);return S.courses.some(x=>x.rsig===g)};
 const BMK=on=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-7-4.6-7 4.6V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>`;
 const REVI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>';
 const rcPh=(k,cls)=>{const c=P[k].c,im=pimg(k);return `<span class="${cls}" style="--c:${CC[c]||'#4169E1'}">${ico(c)}${im?`<img src="images/${im}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`};
-const rcCard=(c,i)=>{const on=rbmOn(c),im=rcImg(c),k0=im?c.sel.find(k=>pimg(k)):c.sel[0],tab=RTABS.find(t=>t[0]==S.rtab)||RTABS[0];
- return `<div class="rcc"><button class="rcc-b" data-rcid="${c.id}" aria-label="${esc(c.t)} · ${c.sel.length}곳 · 약 ${fm(rtot(c))} · 코스 자세히 보기">${rcPh(k0,'rcc-ph')}${i<2?`<span class="rcc-bd">${tab[1]}</span>`:''}<span class="rcc-tx"><b>${esc(c.t)}</b><span>${HI.pin}${c.sel.length}곳 · 약 ${fm(rtot(c))}</span></span><span class="rcc-go" aria-hidden="true">${UI.chev}</span></button><button class="rcc-bm${on?' on':''}" data-rbm="${c.id}" aria-pressed="${on}" aria-label="${esc(c.t)} 내 코스에 ${on?'저장 해제':'저장'}">${BMK(on)}</button></div>`};
+// v1.3 추천 코스 (F1): 코스 이름이 중심 · 장소 경로 · 남은 시간 대비 막대 · 복귀 여유 · 저장
+const rcArea=()=>S.rcPick&&!wrOn()?S.rcPick.n:(S.area&&S.area!=='선택한 위치'?S.area:wrOn()?String(S.wr.n).replace(/\s*\(.*?\)\s*/g,'').slice(0,12):'');   // 동네 이름이 없으면 웨이팅 장소 이름
+const rcLeft=()=>wrOn()?Math.max(0,wrLeft()):S.wait;
+const rcCard=(c,i)=>{const on=rbmOn(c),tot=rtot(c),left=rcLeft(),sp=left-BUF-tot,pct=Math.min(100,tot/Math.max(1,left)*100);
+ return `<div class="rcf"><button class="rcf-b" data-rcid="${c.id}" aria-label="${esc(c.t)} · ${c.sel.length}곳 · 약 ${fm(tot)} · 코스 자세히 보기">
+<b class="rcf-t">${esc(c.t)}</b>
+<span class="rcf-r">${c.sel.map((k,j)=>`<span><i class="dot" style="background:${colr(j)}">${j+1}</i>${esc(P[k].n)}</span>`).join('<em aria-hidden="true">→</em>')}</span>
+<span class="rcf-bar" aria-hidden="true">${c.sel.map((k,j)=>`<i style="width:${((ttx(k)*2+(c.stay[k]??dstay()))/Math.max(1,left)*100).toFixed(1)}%;background:${colr(j)}"></i>`).join('')}</span>
+<span class="rcf-m"><span>${c.sel.map(k=>esc(P[k].c)).filter((v,i2,a2)=>a2.indexOf(v)===i2).join(' · ')} · 약 ${fm(tot)}</span>${wrOn()?`<span class="${sp>=0?'ok':'warn'}">${sp>=0?'복귀 여유 '+fm(sp):'시간이 빠듯해요'}</span>`:`<span class="rcf-mt">${REVI}재방문 ${c.m.rev}%</span>`}</span></button>
+<button class="rcc-bm rcf-bm${on?' on':''}" data-rbm="${c.id}" aria-pressed="${on}" aria-label="${esc(c.t)} 내 코스에 ${on?'저장 해제':'저장'}">${BMK(on)}</button></div>`};
+// 웨이팅 전: 돋보기로 동네·장소를 검색해서 그 주변 추천 코스 보기
+const SRCHI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
+const RCS={t:null,seq:0};
+function rcSuggest(){clearTimeout(RCS.t);const q=(S.rcq||'').trim();if(!q){S.rcsg=[];paintRcs();return}
+ const loc=AREAS.filter(a=>a.n.includes(q)).slice(0,4).map(a=>({n:a.n,addr:'동네',lat:a.lat,lng:a.lng}));
+ const pl=P.filter(p=>p.n.includes(q)).slice(0,4).map(p=>({n:p.n,addr:p.addr||p.c,lat:p.lat,lng:p.lng}));
+ S.rcsg=[...loc,...pl];paintRcs();
+ RCS.t=setTimeout(()=>{if(!kOK())return;const my=++RCS.seq;kLoad(()=>kSearch(q,6,r=>{if(my!==RCS.seq||!r||!r.length)return;const seen=new Set(S.rcsg.map(x=>x.n));S.rcsg=[...S.rcsg,...r.filter(x=>!seen.has(x.n)).map(x=>({n:x.n,addr:x.addr,lat:x.lat,lng:x.lng}))].slice(0,8);paintRcs()}))},250)}
+const rcsHtml=()=>!(S.rcq||'').trim()?'':S.rcsg&&S.rcsg.length?`<ul class="rcs-l">${S.rcsg.map((r,i)=>`<li><button data-rcpick="${i}"><b>${esc(r.n)}</b><span>${esc(r.addr||'')}</span></button></li>`).join('')}</ul>`:'<p class="sub rcs-none">검색 결과가 없어요. 동네 이름(예: 성수동)이나 장소 이름으로 찾아보세요</p>';
+const paintRcs=()=>{const el=document.getElementById('rcsbox');if(el)el.innerHTML=rcsHtml()};
 const rcScr=()=>{const on=wrOn(),l=rcSorted();
- return frame(`${ttl('추천 코스','안내',on?'웨이팅 장소 주변에서 대기시간 안에 다녀올 수 있는 코스예요. 코스를 눌러 자세히 보고, 편집하거나 바로 따라갈 수 있어요.':'코스를 고르면 웨이팅 장소를 먼저 등록한 뒤 코스를 자세히 볼 수 있어요.')}
-<p class="mysub">${on?`<b class="rc-rest">${esc(S.wr.n)}</b> 주변 · 대기 ${fm(S.wait)} 안에 다녀올 수 있어요.`:'지금 가장 많이 찾는 코스를 만나보세요.'}</p>
+ const head=on?`<div class="tb th"><h2>추천 코스</h2></div>`
+  :`<div class="tb th"><h2>추천 코스</h2><button class="ibx rcs-btn${S.rcs?' on':''}" data-rcs="1" aria-expanded="${!!S.rcs}" aria-label="동네·장소 검색">${SRCHI}</button></div>`;
+ const ctx=on?`<div class="rcx">${UI.pin}<span><b>${esc(S.wr.n)}</b> 주변 · 남은 <b class="b">${fm(rcLeft())}</b></span><small>대기 ${fm(S.wr.w)}</small></div>`
+  :`<div class="rcx">${UI.pin}<span>${rcArea()?`<b>${esc(rcArea())}</b> 주변 추천 코스`:'<b>내 주변</b> 추천 코스'}</span>${S.rcPick?'<button class="rcx-x" data-rcclr="1">내 위치로</button>':''}</div>`;
+ const srch=!on&&S.rcs?`<div class="rcs"><label class="fsr"><span class="vh">동네·장소 검색</span>${SRCHI}<input id="rcq" type="search" placeholder="동네나 장소 이름 (예: 성수동, 서울숲)" value="${esc(S.rcq||'')}" autocomplete="off" enterkeyhint="search"></label><div id="rcsbox">${rcsHtml()}</div></div>`:'';
+ return frame(`${head}${srch}${ctx}
 <div class="rc-tabs" role="tablist" aria-label="추천 기준">${RTABS.map(([v,t])=>`<button role="tab" class="mchip${S.rtab==v?' on':''}" aria-selected="${S.rtab==v}" data-rtab="${v}">${t}</button>`).join('')}</div>
 ${S.sel.length?`<button class="rc-resume" data-go="map"><span>담던 장소 <b>${S.sel.length}곳</b> · 이어서 만들기</span>${UI.chev}</button>`:''}
-<div class="rcl">${!P.length?'<div class="rcc sk"></div><div class="rcc sk"></div>':l.length?l.map(rcCard).join(''):'<div class="box sub c">주변에 추천할 코스가 아직 없어요.<br>대기시간을 늘리거나 지도에서 직접 담아보세요.</div>'}</div>`)};
+<div class="rcl">${!P.length?'<div class="rcc sk"></div><div class="rcc sk"></div>':l.length?l.map(rcCard).join(''):'<div class="box sub c">주변에 추천할 코스가 아직 없어요.<br>'+(on?'대기시간을 늘리거나 지도에서 직접 담아보세요.':'다른 동네를 검색해보세요.')+'</div>'}</div>`)};
 // 코스 상세: 큰 사진 · 제목 · 장소 수/소요 시간 · 재방문 · 코스 순서 · [코스 편집 | 코스 따라가기]
 const rdScr=()=>{const c=S.rcur;if(!c||!c.sel.every(k=>P[k]))return rcScr();const im=rcImg(c),k0=im?c.sel.find(k=>pimg(k)):c.sel[0],tot=rtot(c);
  return frame(`<div class="rd-hero">${rcPh(k0,'rd-ph')}${backBtn('rc','추천 코스')}</div>
@@ -1295,7 +1317,10 @@ document.addEventListener('click',e=>{
  else if(has('hfoc')){const k=+d.hfoc;S.hfoc=S.hfoc===k?null:k}   // v1.1 홈 인기 장소: 누르면 바로 아래 설명 (다시 누르면 접기)
  else if(has('rdf')){const k=+d.rdf;S.rdf=S.rdf===k?null:k}   // v1.1 코스 상세: 장소 칸을 누르면 장소 설명
  else if(has('hpl')||has('hadd')){const k=+(d.hpl??d.hadd);if(has('hadd')&&!S.sel.includes(k)){S.sel=[...S.sel,k];toast(P[k].n+(()=>{const c=P[k].n.replace(/[^가-힣]+$/,'').slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172?(c%28?'을':'를'):'을(를)'})()+' 코스에 담았어요')}mapEnter();S.focus=k;S.sheetX='e';S.rowTop=1;panNext=true;S.mback='home';S.i='map'}   // v1.0 홈 주변 장소: 누르면/담기 → 장소 담기 지도에서 그 장소 설명을 목록 맨 위에 펼침   // A 홈 주변 장소 → 장소 담기 지도에서 그 장소 펼치기
- else if(has('rtab'))S.rtab=d.rtab;   // 추천 코스: 요즘 뜨는 / 인기 많은 / 재방문 높은
+ else if(has('rtab'))S.rtab=d.rtab;
+ else if(has('rcs')){S.rcs=!S.rcs;if(S.rcs)setTimeout(()=>{const i=document.getElementById('rcq');if(i)i.focus()},30)}   // v1.3 추천 코스 검색 열기/닫기
+ else if(has('rcpick')){const r=(S.rcsg||[])[+d.rcpick];if(!r)return;if(!S.rcHome)S.rcHome={lat:S.loc.lat,lng:S.loc.lng};S.rcPick={n:r.n.replace(/\s*\(.*?\)\s*/g,'').slice(0,14),lat:r.lat,lng:r.lng};S.loc={lat:r.lat,lng:r.lng};S.area=areaLabel(S.loc);GC.clear();S.rcs=false;S.rcq='';S.rcsg=[]}
+ else if(has('rcclr')){S.rcPick=null;S.rcq='';S.rcsg=[];if(S.rcHome){S.loc={...S.rcHome};S.area=areaLabel(S.loc);GC.clear();S.rcHome=null}}   // 추천 코스: 요즘 뜨는 / 인기 많은 / 재방문 높은
  else if(has('rcid')){const c=recCourses().find(x=>x.id==d.rcid);if(!c)return;S.rcur={...c,sel:[...c.sel],stay:{...c.stay}};
   S.top=0;S.rdf=null;S.i='rd'}   // v1.1 웨이팅 전에도 코스 상세는 바로 보기 (편집·따라가기를 누를 때 웨이팅 입력)
  else if(has('rbm')){const c=recCourses().find(x=>x.id==d.rbm);if(!c)return;const g=rsig(c),ex=S.courses.find(x=>x.rsig===g);   // 북마크 = 내 코스에 저장
@@ -1414,6 +1439,7 @@ document.addEventListener('input',e=>{
  if(e.target.id=='lid'||e.target.id=='lpw'){S[e.target.id]=e.target.value;if(S.lerr){S.lerr='';const el=document.getElementById('lgerr');if(el)el.remove()}}
  if(e.target.id=='jid'||e.target.id=='jpw'||e.target.id=='jpw2'){S[e.target.id]=e.target.value;if(S.jerr){S.jerr='';const el=document.getElementById('jgerr');if(el)el.remove()}}
  if(e.target.id=='q'){S.q=e.target.value;refreshSearch()}
+ if(e.target.id=='rcq'){S.rcq=e.target.value;rcSuggest()}
  if(e.target.id=='cq'){S.cq=e.target.value;const el=document.getElementById('cl');if(el)el.innerHTML=clistHtml()}   // 입력창은 다시 그리지 않고 목록만 갱신
  if(e.target.id=='wq'){S.wq=e.target.value;if(S.res.length||S.rstat)clearRes();suggest()}   // 다시 입력하면 이전 검색 결과 마커를 지우고 관련 장소 목록으로
 });
