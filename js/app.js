@@ -669,7 +669,7 @@ const home=()=>{const hs=HS[0],on=wrOn();   // v19: 추천 코스 · 인기 있�
  const cta=on
   ?`<button class="cta3" data-go="${S.active?(S.sel.length?'prog':'map'):'map'}"><span>나만의 코스 만들러 가기</span>${HI.arrow}</button>`
   :`<button class="cta2" data-go="reg"><span class="cta2-ic">${HI.clock}</span><span class="cta2-bar" aria-hidden="true"></span><span class="cta2-t">웨이팅 정보 등록하기</span><span class="cta2-go" aria-hidden="true">${HI.arrow}</span></button>`;
- return frame(`<section class="hero2" aria-label="${on?'나의 웨이팅':'0차 소개'}">
+ return frame(`<section class="hero2${on?' hero2-wr':''}" aria-label="${on?'나의 웨이팅':'0차 소개'}">
 ${on?'':`<div class="h2-art">${SWATCH}</div>`}
 ${copy}
 ${cta}
@@ -707,19 +707,18 @@ const ampm2=ms=>{const d=new Date(ms),h=d.getHours(),m=d.getMinutes();return `${
 const wrLeftTxt=()=>{const l=Math.max(0,wrLeft()),h=Math.floor(l/60),m=l%60;return h?`${h}시간 <span>${m}분</span>`:`<span>${m}분</span>`};
 const wrPct=()=>Math.min(100,Math.max(0,(Date.now()-S.wr.at)/(S.wr.w*60000)*100));
 const PENI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
-const wrHero=()=>`<div class="h2-copy wh"><div class="wh-r"><p class="wh-k">${UI.pin}<span>${esc(S.wr.n)}</span>에서 웨이팅 중</p><button class="wh-ed2" data-go="reg" aria-label="웨이팅 정보 수정">${PENI}수정</button></div><h2 class="wh-h" data-wh="t">${wrLeftTxt()}<br>남았어요</h2>
+const wrHero=()=>`<div class="h2-copy wh"><div class="wh-r"><p class="wh-k">${UI.pin}<span>${esc(S.wr.n)}</span>에서 웨이팅 중</p><button class="wh-ed2" data-go="reg" aria-label="웨이팅 정보 수정">${PENI}수정</button></div><h2 class="wh-h" data-wh="t">${wrLeftTxt()} <small class="wh-u">남았어요</small></h2>
 <div class="wh-bar" role="progressbar" aria-label="대기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(wrPct())}"><i data-wh="b" style="width:${wrPct().toFixed(1)}%"></i><b data-wh="d" style="left:${wrPct().toFixed(1)}%"></b></div>
 <div class="wh-tm"><span>${ampm2(S.wr.at)} 등록</span><span><b>${ampm2(S.wr.at+S.wr.w*60000)}</b> 입장 예정</span></div></div>`;
-setInterval(()=>{if(S.i!=='home'||!S.wr||!wrOn())return;const t=document.querySelector('[data-wh="t"]');if(!t)return;t.innerHTML=wrLeftTxt()+'<br>남았어요';const p=wrPct().toFixed(1)+'%',b=document.querySelector('[data-wh="b"]'),d=document.querySelector('[data-wh="d"]');if(b)b.style.width=p;if(d)d.style.left=p},20000);
+setInterval(()=>{if(S.i!=='home'||!S.wr||!wrOn())return;const t=document.querySelector('[data-wh="t"]');if(!t)return;t.innerHTML=wrLeftTxt()+' <small class="wh-u">남았어요</small>';const p=wrPct().toFixed(1)+'%',b=document.querySelector('[data-wh="b"]'),d=document.querySelector('[data-wh="d"]');if(b)b.style.width=p;if(d)d.style.left=p},20000);
 // B 웨이팅 후: 코스 탭 추천 코스 중 웨이팅 장소 주변 + 남은 시간 안에 다녀올 수 있는 것만 (최대 2개)
 const wrLeft=()=>Math.floor((S.wr.at+S.wr.w*60000-Date.now())/60000);   // 대기 완료까지 남은 분
 const rcHome=()=>{if(!P.length)return '';const left=wrLeft(),l=rcSorted().filter(c=>c.sel.every(k=>P[k])&&rtot(c)<=left-BUF),vis=l.slice(0,2);
- const card=c=>{const tot=rtot(c),spare=left-tot;let acc=0;
-  const bars=rseg(c).seg.map((x,j)=>{const m=x.w+x.s,w=Math.max(2,m/left*100);acc+=w;return `<i style="width:${w.toFixed(1)}%;background:${colr(j)}"></i>`}).join('');
-  return `<div class="rh"><button class="rh-h" data-rcid="${c.id}" aria-label="${esc(c.t)} 자세히 보기"><b>${esc(c.t)}</b><span class="rh-sp">복귀 여유 ${fm(spare)}</span></button>
-<ol class="rh-l">${c.sel.map((k,j)=>`<li><span class="dot" style="background:${colr(j)}">${j+1}</span><span class="rh-n">${esc(P[k].n)}</span><span class="rh-m">${esc(P[k].c)} · ${(c.stay[k]??dstay())?(c.stay[k]??dstay())+'분':'잠깐 들르기'}</span></li>`).join('')}</ol>
-<div class="rh-bar" role="img" aria-label="코스 약 ${fm(tot)}, 남은 시간 ${fm(left)}">${bars}</div><p class="rh-t">이동 포함 약 ${fm(tot)} · 남은 시간 ${fm(left)}</p>
-<div class="rh-b"><button class="btn g" data-rpre="${c.id}" data-redit="1">편집</button><button class="btn" data-rpre="${c.id}" data-rgo="1">코스 따라가기</button></div></div>`};
+ const card=c=>{const tot=rtot(c),spare=left-tot,n=c.sel.length;   // 홈2 노선도형: 장소 색 점(번호)과 선으로 1→2→3 연결, 마지막은 점선으로 '복귀'
+  const st=k=>{const v=c.stay[k]??dstay();return v?v+'분':'잠깐 들르기'};
+  return `<div class="rh rh2"><button class="rh-h" data-rcid="${c.id}" aria-label="${esc(c.t)} 자세히 보기"><b>${esc(c.t)}</b><span class="rh-tt">${fm(tot)}</span></button>
+<ol class="rt" aria-label="코스 순서 · 이동 포함 약 ${fm(tot)}">${c.sel.map((k,j)=>`<li class="rt-s"><span class="rt-tr"><span class="dot" style="background:${colr(j)}">${j+1}</span>${j<n-1?`<i class="rt-ln" style="background:${colr(j)}"></i>`:'<i class="rt-ln rt-bk"></i><em class="rt-bkt">복귀</em>'}</span><b class="rt-n">${esc(P[k].n)}</b><span class="rt-m">${esc(P[k].c)} ${st(k)}</span></li>`).join('')}</ol>
+<div class="rh-b rh2-b"><button class="btn g" data-rpre="${c.id}" data-redit="1">편집</button><button class="btn" data-rpre="${c.id}" data-rgo="1">코스 따라가기 · 여유 ${fm(spare)}</button></div></div>`};
  return `<section class="nr" aria-label="바로 따라갈 수 있는 코스"><h3 class="nr-h">바로 따라갈 수 있는 코스</h3><p class="nr-s">코스 탭 추천 중 남은 시간 안에 다녀올 수 있는 코스예요</p>
 ${vis.length?vis.map(card).join('')+(l.length>2?`<button class="nr-link" data-go="rc">다른 추천 코스 ${l.length-2}개 더 보기 ${UI.chev}</button>`:''):`<div class="box sub c rh-emp">${esc(S.wr.n)} 주변에 남은 시간 안에 다녀올 수 있는<br>만들어진 코스가 없어요.<br>아래에서 직접 골라 담아보세요.</div>`}</section>`};
 const nearSec=()=>{const w=Math.max(0,wrLeft()),l=nearAll(w).filter(([k])=>isOpen(k)===true),cats=[...new Set(l.map(x=>P[x[0]].c))],cat=cats.includes(S.ncat)?S.ncat:'all';
