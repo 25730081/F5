@@ -1955,3 +1955,40 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .pg-gt .gt-card.gt-now{box-shadow:0 0 0 2px var(--pc),0 8px 20px rgba(31,45,91,.08)}
 /* v2.2 공통 타임라인 위 여백 (코스 확인 · 내 코스 상세) */
 .addmore+.pg-gt,.row.nowrap+.pg-gt{margin-top:20px}
+
+/* ===== v2.3 코스 완료 화면 ===== */
+.dn-card{margin:0 0 12px;padding:18px;border-radius:22px;background:#fff;box-shadow:0 6px 20px rgba(31,45,91,.06)}
+.dn-top{margin-top:4px;padding:18px 18px 16px}
+.dn-tr{display:flex;align-items:center;justify-content:space-between}
+.dn-ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--rb)}
+.dn-top h2{margin:16px 0 0;font-size:25px;line-height:1.35;font-weight:900;letter-spacing:-.8px;color:#141B33}
+.dn-s{margin:8px 0 0;font-size:14px;color:var(--gb)}
+.dn-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.dn-st div{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:#EEF2FD}
+.dn-st span{font-size:12.5px;font-weight:600;color:var(--gb)}
+.dn-st b{font-size:22px;font-weight:900;letter-spacing:-.5px;color:var(--nv)}
+.dn-st b small{margin-left:2px;font-size:13px;font-weight:700}
+.dn-st .on{background:var(--rb)}
+.dn-st .on span{color:#D6E0FF}
+.dn-st .on b{color:#fff}
+.dn-bar{height:6px;margin-top:16px;border-radius:99px;background:#C9D6F8;overflow:hidden}
+.dn-bar i{display:block;height:100%;border-radius:99px;background:var(--rb)}
+.dn-bl{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--gb)}
+.dn-rest2{display:flex;align-items:center;gap:14px}
+.dn-ic2{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#EEF2FD;color:var(--rb)}
+.dn-ic2 svg{width:22px;height:22px}
+.dn-rest2>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dn-rest2 small{font-size:12.5px;color:var(--gb)}
+.dn-rest2 b{font-size:17px;font-weight:900;color:var(--nv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn-h{margin:0 0 14px;font-size:16px;font-weight:800;color:var(--nv)}
+.dn-h span{margin-left:4px;font-size:13px;font-weight:600;color:var(--gb)}
+.dn-crs.rcf2{border:0}
+.dn-sat{display:flex;align-items:center;gap:8px}
+.dn-sat>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dn-sat>div b{font-size:15.5px;font-weight:800;color:var(--nv)}
+.dn-sat>div span{font-size:12.5px;color:var(--gb)}
+.dn-sat button{flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid #E1E7F5;border-radius:14px;background:#fff;color:var(--rb)}
+.dn-sat button.dn-dn{color:var(--nv)}
+.dn-sat button.dn-dn svg{transform:rotate(180deg)}
+.dn-sat button.on{border-color:var(--rb);background:#EEF2FD}
+.dn-sat button:focus-visible{outline:2px solid var(--rb);outline-offset:2px}
