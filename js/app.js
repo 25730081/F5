@@ -1058,9 +1058,10 @@ function checkAlerts(){
 const locSheet=()=>{if(!S.locAsk||S.i!=='home')return '';const an=S.locNew;S.locNew=false;return `<div class="rs lcw${an?'':' still'}" role="dialog" aria-modal="true" aria-labelledby="loch"><div class="rs-bg" aria-hidden="true"></div><div class="rs-p lcs"><span class="lcs-ic" aria-hidden="true">${LOCI2.replace(/width="16" height="16"/,'width="30" height="30"')}</span><h3 id="loch">현재 위치를 사용할까요?</h3><p class="sub">내 주변에서 대기시간 안에 다녀올 수 있는 곳을 찾기 위해 위치를 사용해요. 허용하지 않으면 성수동 기준으로 보여드려요.</p><div class="rh-b"><button class="btn g" data-locno="1">허용 안 함</button><button class="btn" data-locok="1">허용</button></div></div></div>`};   // 처음 뜰 때만 올라오는 효과 (다시 그릴 때 깜빡이지 않게)
 // v1.0 코스 따라가기 확인 시트
 const askSheet=()=>{if(!S.rask||!S.rcur)return '';const c=S.rcur,tot=rtot(c),left=wrOn()?wrLeft():S.wait,sp=left-tot;
- return `<div class="rs" role="dialog" aria-modal="true" aria-label="코스 시작 확인"><button class="rs-bg" data-raskx="1" aria-label="닫기"></button><div class="rs-p"><h3>이 코스로 시작할까요?</h3><p class="sub">시작하면 남은 시간 타이머가 켜지고, 이동할 때마다 알림으로 알려드려요.</p>
-<div class="ask-c"><b>${esc(c.t)}</b><ol>${c.sel.map((k,j)=>`<li><span class="dot" style="background:${colr(j)}">${j+1}</span>${esc(P[k].n)}</li>`).join('')}</ol><p>이동 포함 약 ${fm(tot)} · ${sp>=BUF?`복귀 여유 ${fm(sp)}`:'<em>시간이 빠듯해요</em>'}</p></div>
-<div class="rh-b"><button class="btn g" data-raskx="1">취소</button><button class="btn" data-rstart="1">시작하기</button></div></div></div>`};
+ return `<div class="rs ask" role="dialog" aria-modal="true" aria-label="코스 시작 확인"><button class="rs-bg" data-raskx="1" aria-label="닫기"></button><div class="rs-p"><span class="ask-hd" aria-hidden="true"></span><h3>이 코스로 시작할까요?</h3>
+<div class="rh rh2 rcf2 ask-c2"><div class="ask-h"><p class="rh-h"><b>${esc(c.t)}</b><span class="rh-tt">${fm(tot)}</span></p><span class="ask-sp${sp>=BUF?'':' ng'}">${sp>=BUF?`여유 ${fm(sp)}`:'시간이 빠듯해요'}</span></div>
+${rtBar(c,tot)}</div>
+<div class="ask-b"><button class="btn" data-rstart="1">시작하기</button><button class="btn g" data-raskx="1">취소</button></div></div></div>`};
 const routeSheet=()=>!S.rsheet||S.i!='prog'||!S.sel.length?'':`<div class="rs" role="dialog" aria-modal="true" aria-label="길찾기 앱 선택"><button class="rs-bg" data-rclose="1" aria-label="닫기"></button><div class="rs-p"><h3>길찾기 열기</h3><p class="sub">${esc(S.rest)} → ${S.sel.map(k=>esc(P[k].n)).join(' → ')} → 복귀<br>경로가 자동으로 입력돼요 (도보)</p>
 <a class="rs-o" href="${esc(gUrl())}" target="_blank" rel="noopener noreferrer"><b>구글지도</b><span class="sub">PC·휴대폰 모두 가능 · 경유지 ${Math.min(S.sel.length,9)}곳 전체 입력</span></a>
 <button class="rs-o" data-nav="1"><b>네이버지도 앱</b><span class="sub">휴대폰에서 열려요 · 경유지 최대 5곳</span></button>
