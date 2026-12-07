@@ -1069,7 +1069,7 @@ function checkAlerts(){
 const locSheet=()=>{if(!S.locAsk||S.i!=='home')return '';const an=S.locNew;S.locNew=false;return `<div class="rs lcw${an?'':' still'}" role="dialog" aria-modal="true" aria-labelledby="loch"><div class="rs-bg" aria-hidden="true"></div><div class="rs-p lcs"><span class="lcs-ic" aria-hidden="true">${LOCI2.replace(/width="16" height="16"/,'width="30" height="30"')}</span><h3 id="loch">현재 위치를 사용할까요?</h3><p class="sub">내 주변에서 대기시간 안에 다녀올 수 있는 곳을 찾기 위해 위치를 사용해요. 허용하지 않으면 성수동 기준으로 보여드려요.</p><div class="rh-b"><button class="btn g" data-locno="1">허용 안 함</button><button class="btn" data-locok="1">허용</button></div></div></div>`};   // 처음 뜰 때만 올라오는 효과 (다시 그릴 때 깜빡이지 않게)
 // v1.0 코스 따라가기 확인 시트
 // 코스 진행 중 홈 '담기': 진행 중인 코스를 수정할지 먼저 묻는 팝업
-const addAskSheet=()=>S.addAsk==null||S.i!=='home'?'':`<div class="rs lcw" role="alertdialog" aria-modal="true" aria-labelledby="aaskh" aria-describedby="aasks"><button class="rs-bg" data-aaskx="1" aria-label="닫기"></button><div class="rs-p lcs"><span class="lcs-ic" aria-hidden="true">${PENI.replace(/width="14" height="14"/,'width="28" height="28"')}</span><h3 id="aaskh">진행 중인 코스가 있습니다</h3><p class="sub" id="aasks">수정하시겠어요?</p><div class="rh-b"><button class="btn g" data-aaskx="1">취소</button><button class="btn" data-aasko="1">수정하기</button></div></div></div>`;
+const addAskSheet=()=>{if(S.addAsk==null||S.i!=='home')return '';const an=S.addAskNew;S.addAskNew=false;return `<div class="rs lcw${an?'':' still'}" role="alertdialog" aria-modal="true" aria-labelledby="aaskh" aria-describedby="aasks"><button class="rs-bg" data-aaskx="1" aria-label="닫기"></button><div class="rs-p lcs"><span class="lcs-ic" aria-hidden="true">${PENI.replace(/width="14" height="14"/,'width="28" height="28"')}</span><h3 id="aaskh">진행 중인 코스가 있습니다</h3><p class="sub" id="aasks">수정하시겠어요?</p><div class="rh-b"><button class="btn" data-aasko="1">수정하기</button><button class="btn g" data-aaskx="1">취소</button></div></div></div>`};
 const askSheet=()=>{if(!S.rask||!S.rcur)return '';const c=S.rcur,tot=rtot(c),left=wrOn()?wrLeft():S.wait,sp=left-tot;
  return `<div class="rs ask" role="dialog" aria-modal="true" aria-label="코스 시작 확인"><button class="rs-bg" data-raskx="1" aria-label="닫기"></button><div class="rs-p"><span class="ask-hd" aria-hidden="true"></span><h3>이 코스로 시작할까요?</h3>
 <div class="rh rh2 rcf2 ask-c2"><div class="ask-h"><p class="rh-h"><b>${esc(c.t)}</b><span class="rh-tt">${fm(tot)}</span></p><span class="ask-sp${sp>=BUF?'':' ng'}">${sp>=BUF?`여유 ${fm(sp)}`:'시간이 빠듯해요'}</span></div>
@@ -1298,7 +1298,7 @@ const mpTabs=()=>`<div class="mpt" role="tablist">${[['c','내 코스',S.courses
 // 선택 모드에서 보이는 목록 (전체 선택 · 전체 삭제 기준)
 const mpItems=()=>S.seg=='c'?cfilter().map(c=>c.id):favList();
 const mpLine=left=>{if(S.msel){const ids=mpItems(),n=ids.filter(x=>S.mpick.includes(x)).length,all=ids.length>0&&n===ids.length;
-  return `<div class="mpl"><span class="mpl-all">${mpBox(all,'전체 선택','data-mall="1"')}<span>전체 선택 <em>${n}/${ids.length}</em></span></span><button class="mpl-del" data-mdelall="1" ${ids.length?'':'disabled'}>전체 삭제</button></div>`}
+  return `<div class="mpl"><span class="mpl-all">${mpBox(all,'전체 선택','data-mall="1"')}<span>전체 선택 <em>${n}/${ids.length}</em></span></span><button class="mpl-cx" data-mselx="1">선택 취소</button></div>`}
  return `<div class="mpl">${left}<button class="mpl-sel" data-msel="1">선택</button></div>`};
 // 내 코스: 검색창 + 필터 버튼(코스 3개 이상일 때) · 아래 줄 '기간 · 정렬' + 선택
 const cTools=()=>{const big=S.courses.length>=3;
@@ -1317,10 +1317,10 @@ const fTools=()=>mpLine(`<span class="mpl-f">${mpDd('fcat',S.mdd=='fcat',S.fcats
 // 관심 공간 카드: 누르면 아래로 상세 설명 (선택 모드에서는 선택)
 const mfItem=k=>{const ad=shortAddr(P[k].addr),c=P[k].c,on=S.msel&&S.mpick.includes(k),op=!S.msel&&S.ffoc===k;
  const body=`<span class="mfv-ic" style="--c:${CC[c]||'#E07B2E'}">${ico(c)}</span><span class="mfv-tx"><b>${esc(P[k].n)}</b><span>${UI.pin}<span>${esc(c)}${ad?' · '+esc(ad):''}</span></span></span>`;
- return `<div class="mfv${on?' on':''}${op?' open':''}"><div class="mfv-r">${S.msel?mpBox(on,esc(P[k].n)+' 선택',`data-mck="${k}"`)+`<button class="mfv-b" data-mck="${k}" aria-label="${esc(P[k].n)} ${on?'선택 해제':'선택'}">${body}</button>`:`<button class="mfv-b" data-ffoc="${k}" aria-expanded="${op}" aria-label="${esc(P[k].n)} 상세 설명 ${op?'접기':'보기'}">${body}</button>`}</div>${op?dtl(k):''}</div>`};
+ return `<div class="mfv${on?' on':''}${op?' open':''}"><div class="mfv-r">${S.msel?mpBox(on,esc(P[k].n)+' 선택',`data-mck="${k}"`)+`<button class="mfv-b" data-mck="${k}" aria-label="${esc(P[k].n)} ${on?'선택 해제':'선택'}">${body}</button>`:`<button class="mfv-b" data-ffoc="${k}" aria-expanded="${op}" aria-label="${esc(P[k].n)} 상세 설명 ${op?'접기':'보기'}">${body}</button><a class="mfv-go" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(P[k].n)} 카카오맵 길찾기">${MAPI}</a>`}</div>${op?dtl(k,{noRoute:true}):''}</div>`};
 // 아래 고정 바 (선택 모드): 선택 삭제(왼쪽) · 취소(오른쪽)
-const mpDelBar=()=>{const n=mpItems().filter(x=>S.mpick.includes(x)).length,w=S.seg=='c'?'코스':'공간';
- return `<div class="mpdb"><button class="btn mpdb-d" data-mdel="1" ${n?'':'disabled'}>${n?`선택 삭제 (${n})`:`${w}를 선택하세요`}</button><button class="btn g mpdb-x" data-mselx="1">취소</button></div>`};
+const mpDelBar=()=>{const ids=mpItems(),n=ids.filter(x=>S.mpick.includes(x)).length,all=n>0&&n===ids.length,w=S.seg=='c'?'코스':'공간';   // 모두 고르면 '전체 삭제 N' · 일부면 '선택 삭제 N'
+ return `<div class="mpdb"><button class="btn mpdb-d" ${all?'data-mdelall="1"':'data-mdel="1"'} ${n?'':'disabled'}>${n?`${all?'전체 삭제':'선택 삭제'} ${n}`:`${w}를 선택하세요`}</button></div>`};
 // 내 코스 필터 시트: 기간 · 정렬 (적용하기 왼쪽 · 초기화 오른쪽)
 const cfSheet=()=>{if(!S.cfOpen||S.i!=='my')return '';const d=S.cfd,an=S.cfNew;S.cfNew=false;
  const grp=(t,key,L)=>`<div class="cfs-g"><h4>${t}</h4><div class="cfs-o" role="group" aria-label="${t}">${L.map(([v,x])=>`<button class="cfs-c${d[key]==v?' on':''}" aria-pressed="${d[key]==v}" data-cfv="${key}:${v}">${x}</button>`).join('')}</div></div>`;
@@ -1528,7 +1528,7 @@ document.addEventListener('click',e=>{
  else if(has('rhcd')){const el=document.getElementById('rhc');if(el){RHC.t=Date.now();rhcGo(el,+d.rhcd)}return}   // 캐러셀 아래 점: 누르면 그 코스로 (배너처럼)
  else if(has('hfoc')){const k=+d.hfoc;S.hfoc=S.hfoc===k?null:k}   // v1.1 홈 인기 장소: 누르면 바로 아래 설명 (다시 누르면 접기)
  else if(has('rdf')){const k=+d.rdf;S.rdf=S.rdf===k?null:k}   // v1.1 코스 상세: 장소 칸을 누르면 장소 설명
- else if(has('hadd')&&S.active){S.addAsk=+d.hadd}   // 진행 중 코스가 있으면 '담기' 전에 수정할지 묻기
+ else if(has('hadd')&&S.active){S.addAsk=+d.hadd;S.addAskNew=true}   // 진행 중 코스가 있으면 '담기' 전에 수정할지 묻기
  else if(has('aaskx')){S.addAsk=null}
  else if(has('aasko')){const k=S.addAsk;S.addAsk=null;if(!S.active||k==null||!P[k]){draw();return}S.esnap={sel:[...S.sel],stay:{...S.stay}};if(!S.sel.includes(k))S.sel=[...S.sel,k];S.from='home';S.mback=null;S.top=0;S.i='confirm'}
  else if(has('hedc')){if(!S.active){draw();return}S.esnap={sel:[...S.sel],stay:{...S.stay}};S.from='home';S.mback=null;S.top=0;S.i='confirm'}   // 홈 '수정'(코스 진행 중) → 오늘의 0차 코스
