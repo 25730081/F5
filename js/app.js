@@ -1120,13 +1120,18 @@ ${S.wadj?`<div class="adj" role="group" aria-label="대기시간 조절"><button
 <div data-cd="tl" data-cur="${cur}">${pgTl(cur)}</div>
 <div class="pgact"><button class="obtn" data-go="confirm">${sv2('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',20,2.2)}수정하기</button><button class="endb" data-endc="1" aria-label="코스 종료하기">종료</button></div>`)};   // v18.7: 순서·체류 수정은 왼쪽 위 < 로
 // v18.10 완료 화면: 제목 '0차 코스 완료' · 바로 아래 웨이팅 등록한 장소 · 오늘의 코스는 왼쪽 정렬 · 공유·하단 버튼 없음
-const done=()=>{const F=S.fin||{rest:'',n:0,use:0,rest2:0,names:[],cid:null,wait:0};
- return frame(`${ttl('0차 코스 완료','안내','코스가 마이페이지 \'내 코스\'에 보관됐어요. 언제든 다시 시작하거나 수정할 수 있어요.')}
-${F.rest?`<div class="dn-rest"><span class="dn-ic">${UI.pin}</span><span><small>웨이팅 장소</small><b>${esc(F.rest)}</b></span></div>`:''}
-<p class="sub">남은 대기 시간을 알차게 보냈어요.</p>
-<div class="box"><div class="row stats"><div><span class="sub">방문</span><br><b>${F.n}곳</b></div><div><span class="sub">활용</span><br><b>${fm(F.use)}</b></div><div><span class="sub">복귀 여유</span><br><b>${fm(F.rest2??0)}</b></div></div></div>
-${(()=>{const c=F.cid!=null&&S.courses.find(x=>x.id==F.cid),ks=c?c.sel.filter(k=>P[k]):[];return ks.length?`<h3 class="sec3">오늘의 코스</h3>${gtTl(legs(ks,c.stay,locOf(c),c.wait),{label:'오늘의 코스'})}`:''})()||`<div class="box"><h3 class="c">오늘의 코스</h3>${F.names.length?`<ol class="dcs dcs-l">${F.names.map((n,i)=>`<li><span class="dot" style="background:${colr(i)}">${i+1}</span><b>${esc(n)}</b></li>`).join('')}</ol>`:'<p class="sub">—</p>'}</div>`}
-<div class="box sat" role="group" aria-label="서비스 이용 만족도 조사"><h3 class="c">서비스 이용 만족도</h3><p class="sub c">0차 서비스는 어떠셨나요?</p><div class="satr"><button class="sbtn ${S.sat=='good'?'on':''}" data-sat="good" aria-pressed="${S.sat=='good'}">👍 좋아요</button><button class="sbtn ${S.sat=='bad'?'on':''}" data-sat="bad" aria-pressed="${S.sat=='bad'}">👎 별로에요</button></div>${S.sat?'<p class="sub c mt">의견 주셔서 감사해요. 더 좋은 0차를 만들게요.</p>':''}</div>`)};
+const THU='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-7a2.5 2.5 0 0 1 2.6 2.9L13 10h5.6a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.1 21H7"/></svg>';
+const done=()=>{const F=S.fin||{rest:'',n:0,use:0,rest2:0,names:[],cid:null,wait:0},use=F.use||0,r2=Math.max(0,F.rest2??0),pct=use+r2?Math.round(use/(use+r2)*100):100;   // v2.3 완료 화면 새 디자인
+ const c=F.cid!=null&&S.courses.find(x=>x.id==F.cid),ks=c?c.sel.filter(k=>P[k]):[];
+ const crs=ks.length?(()=>{const cs={...c,sel:ks},tot=ctot(cs);return `<section class="dn-card dn-crs rcf2" aria-label="오늘의 코스"><h3 class="dn-h">오늘의 코스 <span>${fm(use||tot)}</span></h3>${rtBar(cs,tot,k=>sx(k,c.stay,c.wait)?sx(k,c.stay,c.wait)+'분':'잠깐 들르기')}</section>`})()
+  :F.names.length?`<section class="dn-card" aria-label="오늘의 코스"><h3 class="dn-h">오늘의 코스</h3><ol class="dcs dcs-l">${F.names.map((n,i)=>`<li><span class="dot" style="background:${colr(i)}">${i+1}</span><b>${esc(n)}</b></li>`).join('')}</ol></section>`:'';
+ return frame(`<section class="dn-card dn-top" aria-labelledby="dnh"><div class="dn-tr"><span class="dn-ok">${sv2('<path d="m5 12.5 4.5 4.5L19 7.5"/>',16,2.6)}코스 완료</span>${tip('안내','코스가 마이페이지 \'내 코스\'에 보관됐어요. 언제든 다시 시작하거나 수정할 수 있어요.')}</div>
+<h2 id="dnh">남은 대기 시간을<br>알차게 보냈어요</h2><p class="dn-s">이제 웨이팅 장소로 돌아갈 시간이에요.</p>
+<div class="dn-st"><div><span>방문</span><b>${F.n}<small>곳</small></b></div><div><span>활용</span><b>${use}<small>분</small></b></div><div class="on"><span>복귀 여유</span><b>${r2}<small>분</small></b></div></div>
+<div class="dn-bar" role="img" aria-label="코스 ${fm(use)} · 여유 ${fm(r2)}"><i style="width:${pct}%"></i></div><div class="dn-bl"><span>코스 ${fm(use)}</span><span>여유 ${fm(r2)}</span></div></section>
+${F.rest?`<section class="dn-card dn-rest2"><span class="dn-ic2">${UI.pin}</span><span><small>웨이팅 장소</small><b>${esc(F.rest)}</b></span></section>`:''}
+${crs}
+<section class="dn-card dn-sat" role="group" aria-label="서비스 이용 만족도 조사"><div><b>오늘 코스 어떠셨나요?</b><span>${S.sat?'의견 주셔서 감사해요':'0차 서비스 만족도'}</span></div><button class="${S.sat=='good'?'on':''}" data-sat="good" aria-pressed="${S.sat=='good'}" aria-label="좋아요">${THU}</button><button class="dn-dn ${S.sat=='bad'?'on':''}" data-sat="bad" aria-pressed="${S.sat=='bad'}" aria-label="별로예요">${THU}</button></section>`)};
 
 /* ---------- v0.8 추천 코스 (하단 메뉴 '코스') ----------
  * 웨이팅 장소(등록 전이면 지금 기준 위치) 주변 장소를 코스 틀마다 2~4곳씩 묶어 대기시간 안에 다녀올 수 있는 코스로 추천
