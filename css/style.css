@@ -2105,3 +2105,10 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .cfs-b .btn:first-child{flex:1}
 .cfs-b .btn.g{flex:none;width:96px}
 .cfs.still .rs-p{animation:none}
+
+/* v2.5 마이페이지 선택 모드: 위 '선택 취소'(파랑) · 아래 삭제 버튼 하나 / 관심 공간 지도 아이콘 */
+.mpl-cx{flex:none;min-height:40px;padding:0 4px;border:0;background:none;color:#3557E0;font-size:14px;font-weight:800}
+.mpdb .mpdb-d{flex:1;width:100%}
+.mfv-go{flex:none;width:44px;height:44px;margin-right:8px;display:grid;place-items:center;color:#7D89A8}
+.mfv-go svg{width:20px;height:20px}
+.mfv-r:has(.mfv-go) .mfv-b{padding-right:4px}
