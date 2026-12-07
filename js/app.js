@@ -742,7 +742,7 @@ const mixCats=(l,per,max)=>{const by={};l.slice().sort((a,b)=>(isOpen(b[0])===tr
 const areaNm=()=>S.locMode==='geo'&&!S.hpick?'지금 위치':(S.area&&S.area!=='선택한 위치'?S.area:'지금 위치');
 // A 웨이팅 전: '○○동에서 1시간 기다린다면?' 미리보기 3곳 (종류가 겹치지 않게)
 const prevSec=()=>{const w=60,l=nearAll(w),pick=mixCats(l,1,3);
- return `<section class="nr" aria-label="1시간 기다린다면 다녀올 수 있는 곳"><h3 class="nr-h">${esc(areaNm())}에서 1시간 기다린다면?</h3><p class="nr-s">이런 곳을 다녀올 수 있어요 · 미리보기</p>
+ return `<section class="nr" aria-label="1시간 기다린다면 다녀올 수 있는 곳"><h3 class="nr-h">${esc(areaNm())}에서 1시간 기다린다면?</h3>
 <div class="lcard nr-card">${!P.length?'<div class="nr-sk"></div>':pick.length?pick.map(x=>nrRow(x,w,false)).join(''):'<p class="sub c nr-emp">주변에 다녀올 수 있는 곳을 찾지 못했어요.</p>'}<button class="nr-more" data-go="reg">내 웨이팅으로 시작하기 ${UI.chev}</button></div></section>`};
 // A 웨이팅 전: 주제 5개를 칩으로 바꾸는 한 블록
 const thPick=()=>{const th=THEMES.find(t=>t.id===S.hth)||THEMES[0],ks=thKeys(th);
@@ -1078,15 +1078,14 @@ const tline=(sel,stm,ar,w,o)=>{o=o||{};let t=base();
 const BK={my:'마이페이지',home:'홈',prog:'진행 화면',mc:'코스 상세',map:'지도',rd:'코스 상세',rc:'추천 코스'};
 // 코스 편집 화면 아래 코스 상세: 추천 코스 상세(gt)와 같은 디자인 · 왼쪽 시각 = 지금(진행 중이면 시작 시각)부터 걷는 순서대로 더한 도착 시각
 const h12=m=>{m=((m%1440)+1440)%1440;return (Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')};
-const cfTl=()=>{const L=legs(S.sel,S.stay,S.loc),n=L.seg.length;if(!n)return '';let t=base();const end=base()+S.wait;
- const row=(tm,cls,body)=>`<li class="gt-r ${cls}"><span class="gt-tm">${h12(tm)}</span><div class="gt-c"><i class="gt-d"></i>${body}</div></li>`;
- let h=row(t,'st',`<p class="gt-l"><b>${S.active?'식당에서 출발':'지금 출발'}</b><span> · 첫 장소까지 도보 ${L.seg[0].w}분</span></p>`);
- L.seg.forEach((x,j)=>{t+=x.w;const p=P[x.k],nx=L.seg[j+1],f=S.rdf===x.k;
-  h+=row(t,`pl" style="--pc:${colr(j)}`,`<div class="gt-card${f?' f':''}" style="--pc:${colr(j)}"><div class="gt-cr"><button class="gt-b" data-rdf="${x.k}" aria-expanded="${f}" aria-label="${esc(p.n)} 장소 설명 ${f?'접기':'보기'}">${cic(p.c)}<span class="gt-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${x.s?'머무는 '+x.s+'분':'잠깐 들르기'}</span></span></button><a class="gt-go" href="${esc(kakaoLink(x.k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${f?dtl(x.k):''}</div><p class="gt-w">↓ ${nx?'다음 장소까지':'웨이팅 장소까지'} 도보 ${nx?nx.w:L.back}분</p>`);
-  t+=x.s});
- t+=L.back;const sp=end-t;
- h+=row(t,'bk',`<p class="gt-l"><b>웨이팅 장소 복귀</b><span class="${sp>=BUF?'ok':'warn'}"> · ${sp>=0?'여유 '+fm(sp):fm(-sp)+' 늦어요'}</span></p>`);
- return `<ol class="gt cf-gt" aria-label="코스 상세 · 시간표">${h}</ol>`};
+// v2.2 모든 코스 확인 화면 공통 타임라인 (진행 화면 디자인): 출발 → 장소 카드(아이콘 · 이름 · 종류 · 머무는 시간 · 지도) → 도보 → 복귀
+const gtTl=(L,o={})=>{const n=L.seg.length;if(!n)return '';const cur=o.cur??-1,row=(cls,body)=>`<li class="gt-r ${cls}"><div class="gt-c"><i class="gt-d"></i>${body}</div></li>`;
+ let h=row('st',`<p class="gt-l"><b>${o.start||'웨이팅 장소에서 출발'}</b><span> · 첫 장소까지 도보 ${L.seg[0].w}분</span></p>`);
+ L.seg.forEach((x,j)=>{const p=P[x.k],nx=L.seg[j+1],f=S.rdf===x.k,now=j===cur;
+  h+=row(`pl" style="--pc:${colr(j)}`,`<div class="gt-card${f?' gt-f':''}${now?' gt-now':''}" style="--pc:${colr(j)}"><div class="gt-cr"><button class="gt-b" data-rdf="${x.k}" aria-expanded="${f}" aria-label="${esc(p.n)} 장소 설명 ${f?'접기':'보기'}${now?' · 지금 장소':''}">${cic(p.c)}<span class="gt-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${x.s?'머무는 '+x.s+'분':'잠깐 들르기'}</span></span></button><a class="gt-go" href="${esc(kakaoLink(x.k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${f?dtl(x.k,{noRoute:!!o.noRoute}):''}</div><p class="gt-w">↓ ${nx?'다음 장소까지':'웨이팅 장소까지'} 도보 ${nx?nx.w:L.back}분</p>`)});
+ return `<ol class="gt nt pg-gt"${o.label?` aria-label="${o.label}"`:''}>${h+row('bk',`<p class="gt-l"><b>웨이팅 장소 복귀</b>${o.bk||''}</p>`)}</ol>`};
+const cfTl=()=>{const L=legs(S.sel,S.stay,S.loc);if(!L.seg.length)return '';const sp=S.wait-L.seg.reduce((a,x)=>a+x.w+x.s,0)-L.back;   // v2.2 공통 타임라인
+ return gtTl(L,{start:S.active?'식당에서 출발':'지금 출발',bk:`<span class="${sp>=BUF?'ok':'warn'}"> · ${sp>=0?'여유 '+fm(sp):fm(-sp)+' 늦어요'}</span>`,label:'코스 상세'})};
 const confirmScr=()=>{const h=cfTl(),r=rem(),ed=editing(),dis=r<0||!S.sel.length?'disabled':'',
  bf=(S.from=='prog'&&S.active)||(S.from=='mc'&&ed&&!S.active)||(S.from=='rd'&&!S.active&&S.rcur)||(S.from=='rc'&&!S.active)||(S.from=='home'&&!S.active)||(S.from=='my'&&!S.active)?S.from:'map';
  return frame(`${ttl('오늘의 0차 코스','참고','⋮⋮로 순서를 바꾸고 체류 시간을 조절할 수 있어요. 이동시간은 도보 기준 참고값이에요.',{back:S.active?'':backBtn(bf,BK[bf]),})}${ringBar()}
@@ -1104,12 +1103,8 @@ const nowPh=()=>{const i=curIdx(),c=i>=0?P[S.sel[i]].c:null;return `<span class=
 // v18.6 진행 화면 위쪽: 흰색 진행 카드 하나로 (식당 · 대기시간 조정 / 남은 대기 원형 타이머 · 복귀 시각 · 복귀 여유 / 지금 할 일 + 길찾기)
 const RC2=2*Math.PI*50;
 const ringDash=()=>`${(Math.max(0,Math.min(1,remSec()/(S.wait*60||1)))*RC2).toFixed(1)} ${RC2.toFixed(1)}`;   // 남은 대기 비율만큼 파란 호
-// v2.1 진행 화면 '오늘의 코스': 추천 코스 상세와 같은 카드형 타임라인 (지금 장소 강조 · 누르면 장소 설명)
-const pgTl=cur=>{const st=stages(),n=S.sel.length,w=i=>st[3*i]?st[3*i].m:0,back=st[3*n-1]?st[3*n-1].m:0,row=(cls,body)=>`<li class="gt-r ${cls}"><div class="gt-c"><i class="gt-d"></i>${body}</div></li>`;
- let h=row('st',`<p class="gt-l"><b>웨이팅 장소에서 출발</b><span> · 첫 장소까지 도보 ${w(0)}분</span></p>`);
- S.sel.forEach((k,j)=>{const p=P[k],f=S.rdf===k,s=st[3*j+1]?st[3*j+1].m:0,last=j==n-1;
-  h+=row(`pl" style="--pc:${colr(j)}`,`<div class="gt-card${f?' gt-f':''}${j===cur?' gt-now':''}" style="--pc:${colr(j)}"><div class="gt-cr"><button class="gt-b" data-rdf="${k}" aria-expanded="${f}" aria-label="${esc(p.n)} 장소 설명 ${f?'접기':'보기'}${j===cur?' · 지금 장소':''}">${cic(p.c)}<span class="gt-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${s?'머무는 '+s+'분':'잠깐 들르기'}</span></span></button><a class="gt-go" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${f?dtl(k,{noRoute:true}):''}</div><p class="gt-w">↓ ${last?'웨이팅 장소까지':'다음 장소까지'} 도보 ${last?back:w(j+1)}분</p>`)});
- return `<ol class="gt nt pg-gt">${h+row('bk','<p class="gt-l"><b>웨이팅 장소 복귀</b></p>')}</ol>`};
+// v2.2 진행 화면 '오늘의 코스': 공통 타임라인 (지금 장소 강조)
+const pgTl=cur=>{const st=stages(),n=S.sel.length;return gtTl({seg:S.sel.map((k,j)=>({k,w:st[3*j]?st[3*j].m:0,s:st[3*j+1]?st[3*j+1].m:0})),back:st[3*n-1]?st[3*n-1].m:0},{cur,noRoute:true})};
 const prog=()=>{
  if(!S.sel.length)return frame(`<h2>진행 중인 코스가 없어요</h2><div class="box sub c">지도에서 갈 곳을 담아 코스를 만들어보세요.</div>`,`<button class="btn" data-go="map">지도에서 코스 만들기</button>`);
  const [h]=tline(S.sel,S.stay,S.loc,null,{card:curIdx(),hollow:true}),b=banner(),si=stageInfo(),r=rem(),cur=curIdx(),ci=cur>=0?P[S.sel[cur]].c:null;
@@ -1130,7 +1125,7 @@ const done=()=>{const F=S.fin||{rest:'',n:0,use:0,rest2:0,names:[],cid:null,wait
 ${F.rest?`<div class="dn-rest"><span class="dn-ic">${UI.pin}</span><span><small>웨이팅 장소</small><b>${esc(F.rest)}</b></span></div>`:''}
 <p class="sub">남은 대기 시간을 알차게 보냈어요.</p>
 <div class="box"><div class="row stats"><div><span class="sub">방문</span><br><b>${F.n}곳</b></div><div><span class="sub">활용</span><br><b>${fm(F.use)}</b></div><div><span class="sub">복귀 여유</span><br><b>${fm(F.rest2??0)}</b></div></div></div>
-<div class="box"><h3 class="c">오늘의 코스</h3>${F.names.length?`<ol class="dcs dcs-l">${F.names.map((n,i)=>`<li><span class="dot" style="background:${colr(i)}">${i+1}</span><b>${esc(n)}</b></li>`).join('')}</ol>`:'<p class="sub">—</p>'}</div>
+${(()=>{const c=F.cid!=null&&S.courses.find(x=>x.id==F.cid),ks=c?c.sel.filter(k=>P[k]):[];return ks.length?`<h3 class="sec3">오늘의 코스</h3>${gtTl(legs(ks,c.stay,locOf(c),c.wait),{label:'오늘의 코스'})}`:''})()||`<div class="box"><h3 class="c">오늘의 코스</h3>${F.names.length?`<ol class="dcs dcs-l">${F.names.map((n,i)=>`<li><span class="dot" style="background:${colr(i)}">${i+1}</span><b>${esc(n)}</b></li>`).join('')}</ol>`:'<p class="sub">—</p>'}</div>`}
 <div class="box sat" role="group" aria-label="서비스 이용 만족도 조사"><h3 class="c">서비스 이용 만족도</h3><p class="sub c">0차 서비스는 어떠셨나요?</p><div class="satr"><button class="sbtn ${S.sat=='good'?'on':''}" data-sat="good" aria-pressed="${S.sat=='good'}">👍 좋아요</button><button class="sbtn ${S.sat=='bad'?'on':''}" data-sat="bad" aria-pressed="${S.sat=='bad'}">👎 별로에요</button></div>${S.sat?'<p class="sub c mt">의견 주셔서 감사해요. 더 좋은 0차를 만들게요.</p>':''}</div>`)};
 
 /* ---------- v0.8 추천 코스 (하단 메뉴 '코스') ----------
@@ -1227,18 +1222,12 @@ const rcScr=()=>{const on=wrOn(),l=rcList();
 // v1.4 코스 상세 (G1): 제목 · 칩 · (웨이팅 중) 복귀 안내 · 시간표 타임라인 · 장소를 누르면 설명
 const hm=ms=>{const d=new Date(ms);return `${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
 const rdScr=()=>{const c=S.rcur;if(!c||!c.sel.every(k=>P[k]))return rcScr();const r=rseg(c),tot=rtot(c),on=wrOn(),on2=on&&!S.active,on3=rbmOn(c);
- let t=Date.now();const end=on?S.wr.at+S.wr.w*60000:0;
- const row=(tm,cls,body)=>`<li class="gt-r ${cls}">${on2?`<span class="gt-tm">${tm}</span>`:''}<div class="gt-c"><i class="gt-d"></i>${body}</div></li>`;
- let html=row(hm(t),'st',`<p class="gt-l"><b>${on2?'지금 출발':'웨이팅 장소에서 출발'}</b><span> · 첫 장소까지 도보 ${r.seg[0].w}분</span></p>`);
- r.seg.forEach((x,j)=>{t+=x.w*60000;const p=P[x.k],nx=r.seg[j+1],f=S.rdf===x.k;
-  html+=row(hm(t),`pl" style="--pc:${colr(j)}`,`<div class="gt-card${f?' f':''}" style="--pc:${colr(j)}"><div class="gt-cr"><button class="gt-b" data-rdf="${x.k}" aria-expanded="${f}" aria-label="${esc(p.n)} 장소 설명 ${f?'접기':'보기'}">${cic(p.c)}<span class="gt-tx"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${x.s?'머무는 '+x.s+'분':'잠깐 들르기'}</span></span></button><a class="gt-go" href="${esc(kakaoLink(x.k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.n)} 카카오맵 길찾기">${MAPI}</a></div>${f?dtl(x.k,{noRoute:true}):''}</div><p class="gt-w">↓ ${nx?'다음 장소까지':'웨이팅 장소까지'} 도보 ${nx?nx.w:r.back}분</p>`);
-  t+=x.s*60000});
- t+=r.back*60000;const spare=on?Math.round((end-t)/60000):0;
- html+=row(hm(t),'bk',`<p class="gt-l"><b>웨이팅 장소 복귀</b>${on2?`<span class="${spare>=BUF?'ok':'warn'}"> · ${spare>=0?'여유 '+fm(spare):fm(-spare)+' 늦어요'}</span>`:''}</p>`);
+ let t=Date.now()+tot*60000;const end=on?S.wr.at+S.wr.w*60000:0,spare=on?Math.round((end-t)/60000):0;   // v2.2 공통 타임라인
+ const html=gtTl(r,{start:on2?'지금 출발':'웨이팅 장소에서 출발',noRoute:true,bk:on2?`<span class="${spare>=BUF?'ok':'warn'}"> · ${spare>=0?'여유 '+fm(spare):fm(-spare)+' 늦어요'}</span>`:''});
  return frame(`<div class="gt-top">${S.rdBack==='home'?backBtn('home','홈'):backBtn('rc','추천 코스')}</div>
 <h2 class="gt-t">${esc(c.t)}</h2><div class="gt-chips"><span>${c.sel.length}곳</span><span>약 ${fm(tot)}</span><span class="b">재방문 ${c.m.rev}%</span></div>
 ${on2?`<p class="gt-ok${spare<BUF?' warn':''}">지금 출발하면 <b>${ampm2(t)}</b> 복귀 · 입장 ${ampm2(end)}까지 <b class="g">${spare>=0?fm(spare)+' 여유':fm(-spare)+' 부족'}</b></p>`:''}
-<ol class="gt${on2?'':' nt'}">${html}</ol>`,
+${html}`,
  `<div class="duo"><button class="btn g" data-redit="1">코스 편집</button><button class="btn" data-rgo="1">코스 따라가기</button></div>`)};
 const rcLoad=()=>{const c=S.rcur;resetBuild();S.sel=c.sel.filter(k=>P[k]);c.sel.forEach(k=>{if(c.stay[k]!=null)S.stay[k]=c.stay[k]})};   // 추천 코스 → 지금 만드는 코스
 
@@ -1332,7 +1321,7 @@ function shareImage(c){const W=1080,cv=document.createElement('canvas');cv.width
  x.fillStyle='#6B7A99';x.font=`600 32px ${F}`;x.fillText('웨이팅, 이제 0차로.',150,W-140);
  cv.toBlob(b=>{if(!b){liveToast('이미지를 만들지 못했어요');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`0cha-${(c.area||'course').replace(/\s+/g,'')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);liveToast('코스 이미지를 저장했어요')},'image/png')}
 // 코스 상세: 하단은 '다시 시작(주) + 장소 바꾸기' 한 줄. 삭제는 자주 쓰지 않으므로 본문 맨 아래로
-const mc=()=>{const c=S.courses.find(x=>x.id==S.cid);if(!c)return my();const [h]=tline(c.sel,c.stay,locOf(c),c.wait);
+const mc=()=>{const c=S.courses.find(x=>x.id==S.cid);if(!c)return my();const h=gtTl(legs(c.sel.filter(k=>P[k]),c.stay,locOf(c),c.wait),{label:'코스 상세'});   // v2.2 공통 타임라인
  return frame(`${ttl(esc(ctitle(c)),'참고','저장 당시 대기시간 기준이에요. 장소·순서·체류 시간을 수정하거나 이 코스로 다시 시작할 수 있어요.',{back:backBtn('my','내 코스')})}<p class="cs-r">${title(c)}</p><p class="sub">${cdate(c)} · ${esc(c.area||'성수동')}</p>${missTxt(c)?`<p class="sub err mt">${missTxt(c)}${placesFinal?' (데이터에서 빠진 장소예요. 수정하면 그 장소는 코스에서 빠져요)':' · 잠시 후 다시 확인해주세요'}</p>`:''}
 <div class="row nowrap"><div class="box mini"><span class="sub">대기</span><br><b>${fm(c.wait)}</b></div><div class="box mini"><span class="sub">코스</span><br><b>${fm(ctot(c))}</b></div><div class="box mini"><span class="sub">도보 왕복</span><br><b>${fm(cwalk(c))}</b></div></div>${h}<button class="dl" data-del="${c.id}">이 코스 삭제</button>`,
  `<div class="duo w32"><button class="btn" data-redo="${c.id}">이 코스로 다시 시작</button><button class="btn g" data-edit="${c.id}">장소 바꾸기</button></div>`)};
