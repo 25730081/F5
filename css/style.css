@@ -1953,3 +1953,5 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 /* ===== v2.1 진행 화면 오늘의 코스: 카드형 타임라인 · 지금 장소 강조 ===== */
 .pg-gt{margin-top:6px}
 .pg-gt .gt-card.gt-now{box-shadow:0 0 0 2px var(--pc),0 8px 20px rgba(31,45,91,.08)}
+/* v2.2 공통 타임라인 위 여백 (코스 확인 · 내 코스 상세) */
+.addmore+.pg-gt,.row.nowrap+.pg-gt{margin-top:20px}
