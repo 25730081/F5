@@ -545,7 +545,7 @@ const LOGO=(()=>{const R=10.5,C=2*Math.PI*R,L=C*.70;   // 숫자 0 = 타이머 �
 // 안내·참고·주의 문구: 모든 화면에서 ? 아이콘 툴팁(누르면 열림 · 우측 정렬). 뒤로가기는 < 아이콘 하나로 통일
 const BKI=svg('<path d="m15 18-6-6 6-6"/>');
 const backBtn=(go,label)=>`<button class="back" data-go="${go}" aria-label="뒤로 가기${label?' · '+label:''}">${BKI}</button>`;
-const tip=(k,t)=>`<span class="tipw"><button class="tipq ${k=='주의'?'warn':''}" data-tip="1" aria-expanded="false" aria-label="${k} 보기"><span aria-hidden="true">?</span></button><span class="tipb" role="tooltip"><b>${k}</b>${t.split(/(?<=\.)\s+/).join('<br>')}</span></span>`;
+const tip=(k,t)=>`<span class="tipw"><button class="tipq ${k=='주의'?'warn':''}" data-tip="1" aria-expanded="false" aria-label="${k} 보기"><span aria-hidden="true">?</span></button><span class="tipb" role="tooltip"><b>${k}</b>${t}</span></span>`;   // v2.0 문장마다 줄바꿈하지 않고 이어서
 const note=(k,t)=>`<div class="tb">${tip(k,t)}</div>`;                       // ? 만 우측 정렬
 const tbar=(back,k,t)=>`<div class="tb">${back}${tip(k,t)}</div>`;
 // 페이지 제목 행: [뒤로 <] 제목 ........ [추가 버튼] [?] — 모든 화면에서 제목과 ? 툴팁이 같은 행
@@ -597,7 +597,7 @@ const inView=k=>{const b=KM.vb,p=P[k];if(!b)return inRad(k);return p.lat>=b.s&&p
 const matchQ=k=>{const q=S.q.trim().toLowerCase();if(!q)return true;const p=P[k];return p.n.toLowerCase().includes(q)};   // 장소 이름만 검색
 const byDist=(a,b)=>tt(a)-tt(b);
 // 목록 = 지도에 보이는 핀과 같은 장소 (검색어가 있으면 범위와 상관없이 이름이 맞는 장소 전체)
-const list=()=>{if(isTheme())return thKeys(curTheme());const q=S.q.trim(),b=P.map((p,k)=>k).filter(k=>(!S.cats.length||S.cats.includes(P[k].c))&&matchQ(k)&&(q||inView(k))&&(!S.onow||isOpen(k)===true));
+const list=()=>{if(isTheme())return thShown();const q=S.q.trim(),b=P.map((p,k)=>k).filter(k=>(!S.cats.length||S.cats.includes(P[k].c))&&matchQ(k)&&(q||inView(k))&&(!S.onow||isOpen(k)===true));
  b.sort(byDist);
  if(S.sort=='def')b.sort((x,y)=>CAT_ORDER.indexOf(P[x].c)-CAT_ORDER.indexOf(P[y].c)||byDist(x,y));      // 기본순: 카테고리 순 → 가까운 순
  return [...b,...S.sel.filter(k=>!b.includes(k))]};
@@ -656,6 +656,10 @@ const THEMES=[   // v19 홈 주제 추천 (소개글·태그·알아두세요 �
  {id:"kid",t:"아이와 함께 여유로운 하루",s:"아이와 함께 놀고 배우는 곳",p:[["공원","어린이대공원"],["공원","서울대공원"],["공원","서울숲"],["공원","보라매공원"],["공원","월드컵공원"],["공원","중랑캠핑숲"],["공원","방화근린공원"],["공원","일자산근린공원"],["공원","샘말공원(관악산근린공원 샘말지구)"],["공원","서오능도시자연공원"],["공원","독립근린공원"],["공원","손기정체육공원"],["공원","사직근린공원"],["공원","갈산근린공원"],["공원","매헌시민의숲"],["공원","와우근린공원"],["공원","솔밭근린공원"],["공원","개운산근린공원"],["공원","고척근린공원"],["공원","허준공원"],["공원","효창근린공원"],["공원","명일근린공원"],["공원","배봉산근린공원"],["공원","오금근린공원"],["공원","용왕산근린공원"],["공원","삼청근린공원"],["공원","용마도시자연공원(사가정공원)"],["공원","율현공원"],["공원","달맞이근린공원"],["박물관","국립중앙박물관 어린이박물관"],["박물관","국립어린이민속박물관"],["박물관","서울백제어린이박물관"],["박물관","서대문자연사박물관"],["박물관","경찰박물관"],["박물관","한국은행화폐박물관"],["박물관","G밸리산업박물관"],["박물관","서울생활사박물관"],["박물관","국립고궁박물관"],["박물관","청계천박물관"],["박물관","롯데월드 민속박물관"],["박물관","서울공예박물관"],["미술관","마이아트뮤지엄 원그로브점"],["미술관","서울대학교 미술관 MoA"],["카페","이색 카페 '티키룸'"],["카페","도토리 용산점"],["카페","히포 브런치하우스"],["카페","아쿠아가든카페"],["카페","포틀러"],["카페","플레이독스"],["체험관광","다락방"],["쇼핑","동대문역 창신동 완구 도매 시장"],["쇼핑","제2롯데월드몰"],["쇼핑","코엑스몰"]]}];
 const thKeys=th=>{const o=[];th.p.forEach(([c,n])=>{const k=P.findIndex(p=>p.c===c&&p.n===n);if(k>=0&&!o.includes(k))o.push(k)});return o};   // 장소명 → 현재 장소 ID (데이터가 올라온 것만)
 const curTheme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
+// v2.0 주제 지도 종류 칩: 이 주제에 있는 종류만 · 누르면 그 종류만 지도와 목록에 (같은 칩 다시 누르면 전체)
+const thAll=()=>thKeys(curTheme()),thShown=()=>{const l=thAll();return S.thcat&&l.some(k=>P[k].c===S.thcat)?l.filter(k=>P[k].c===S.thcat):l};
+const thCats=()=>{const l=thAll(),cs=CATS4.filter(c=>l.some(k=>P[k].c===c));if(cs.length<2)return '';const cur=cs.includes(S.thcat)?S.thcat:'';
+ return `<div class="mcats" role="group" aria-label="장소 종류 (누르면 해당 장소만 지도에 표시)"><button class="mchip ${cur?'':'on'}" aria-pressed="${!cur}" data-thcat="">전체</button>${cs.map(c=>`<button class="mchip ${cur===c?'on':''}" aria-pressed="${cur===c}" data-thcat="${c}" style="--c:${CC[c]}">${ico(c)}${c}</button>`).join('')}</div>`};
 const gu=a=>{const m=/([가-힣]+구)(?=\s|,|\(|$)/.exec(String(a||''));return m?m[1]:''};   // 한글 뒤에는 \b 가 안 먹어서 공백·괄호로 판단   // 주소에서 '○○구'
 // 홈 주제 카드: 사진 자리(카테고리 색) + 장소명 + 분류·구 + 하트. 누르면 주제 지도에서 그 장소를 펼쳐 보여줌
 const thCard=(th,k)=>{const p=P[k],fv=S.favs.includes(k);
@@ -709,16 +713,16 @@ const regHere=()=>{S.rpendFrom=S.i;if(S.user&&['rc','rd'].includes(S.i)){S.rsh=t
 const regSheet=()=>{if(!S.rsh||!RSH_ON.includes(S.i))return '';const ed=S.hedit&&wrOn(),rc=recents(),av=S.hpick?avail(true):0;
  const place=S.hpick
   ?`<div class="hx-pk">${UI.pin}<b>${esc(S.rest)}</b><button class="hx-x" data-hpx="1" aria-label="웨이팅 장소 다시 고르기">${UI.x}</button></div>`
-  :`<form class="hx-f" role="search" onsubmit="return false"><label class="hx-in">${UI.search}<span class="vh">웨이팅 장소 검색</span><input id="wq" type="search" enterkeyhint="search" placeholder="식당 이름을 검색하세요" value="${esc(S.wq)}" autocomplete="off"></label><button type="button" class="hx-sb hx-cps" data-hgeo="1" aria-label="현재 위치로 설정">${CPSI}</button></form>
+  :`<form class="hx-f" role="search" onsubmit="return false"><label class="hx-in">${UI.search}<span class="vh">웨이팅 장소 검색</span><input id="wq" type="search" enterkeyhint="search" placeholder="식당 이름을 검색하세요" value="${esc(S.wq)}" autocomplete="off"></label><button type="button" class="hx-sb hx-cps" data-hgeo="1" aria-label="현재 위치로 설정">${UI.me}</button></form>
 <div class="sgbox hx-sg" id="sgbox" aria-live="polite">${sgHtml()}</div>
 <div class="hx-qk">${rc.map((r,i)=>`<span class="hx-rc"><button class="hx-c" data-hrec="${i}">최근 · ${esc(r.n)}</button><button class="hx-rx" data-hrecx="${i}" aria-label="최근 검색 ${esc(r.n)} 삭제">${UI.x}</button></span>`).join('')}</div>`;   // v2.0 최근 장소 옆 x로 삭제
  const an=S.rshNew;S.rshNew=false;
  return `<div class="rs rgs${an?'':' still'}" role="dialog" aria-modal="true" aria-labelledby="rgsh"><button class="rs-bg" data-rshx="1" aria-label="닫기"></button><div class="rs-p rgs-p"><span class="rgs-hd" aria-hidden="true"></span>
 <h3 id="rgsh">${ed?'웨이팅 정보 수정':'웨이팅 등록'}</h3>
 <p class="rgs-l">어디서 기다려요?</p>${place}
-<p class="rgs-l">얼마나 기다려요?</p>
+${S.hpick?`<div class="rgs-tw${S.rgsT?'':' grow'}">${(S.rgsT=1,'')}<p class="rgs-l">얼마나 기다려요?</p>
 <div class="rgs-w"><button data-adj="-5" ${S.wait<=10?'disabled':''} aria-label="5분 줄이기">${UI.minus}</button><label class="rgs-v"><span class="vh">대기시간(분)</span><span class="rgs-in"><input id="wmin" type="number" inputmode="numeric" min="10" max="300" step="1" value="${S.wait}"><small class="rgs-hr" id="rgshr" aria-live="polite">${rgsHr()}</small></span><span class="rgs-u">분</span></label><button data-adj="5" ${S.wait>=300?'disabled':''} aria-label="5분 늘리기">${UI.plus}</button></div>
-<p class="rgs-eta" id="rgseta">${rgsEta(av)}</p>
+<p class="rgs-eta" id="rgseta">${rgsEta(av)}</p></div>`:(S.rgsT=0,'')}
 <button class="btn rgs-go" data-hreg="1" ${S.hpick?'':'disabled'}>${S.hpick?(ed?'수정 완료':'다녀올 곳 찾기'):'웨이팅 장소를 먼저 골라주세요'}</button>${ed?'<button class="hx-cx" data-hcancel="1">수정 취소</button>':''}</div></div>`};
 const rgsEta=av=>`<b>${ampm(base()+S.wait)}</b> 대기 완료 예정${S.hpick?(av?` · 다녀올 수 있는 곳 <b>${av}곳</b>`:' · 시간을 조금 늘려보세요'):''}`;
 // A 홈: 웨이팅 장소 주변에서 대기시간 안에 다녀올 수 있는 곳 (가까운 순 · 주제 구분 없음)
@@ -805,7 +809,7 @@ ${rtBar(c,tot)}
 ${vis.length?`<div class="rhc" id="rhc" aria-roledescription="캐러셀">${vis.map(c=>rcCard(c)).join('')}</div>${vis.length>1?`<div class="rhc-dots" role="group" aria-label="코스 넘기기">${vis.map((_,i)=>`<button class="${i?'':'on'}" data-rhcd="${i}" aria-label="${i+1}번째 코스 보기" aria-current="${i?'false':'true'}"></button>`).join('')}</div>`:''}`+(l.length>8?`<button class="nr-link" data-go="rc">다른 추천 코스 ${l.length-8}개 더 보기 ${UI.chev}</button>`:''):`<div class="box sub c rh-emp">${esc(S.wr.n)} 주변에 남은 시간 안에 다녀올 수 있는<br>만들어진 코스가 없어요.<br>아래에서 직접 골라 담아보세요.</div>`}</section>`};
 const nearSec=()=>{const w=Math.max(0,wrLeft()),l=nearAll(w).filter(([k])=>isOpen(k)===true),cats=[...new Set(l.map(x=>P[x[0]].c))],cat=cats.includes(S.ncat)?S.ncat:'all';
  const pick=cat==='all'?mixCats(l,2,8):l.filter(x=>P[x[0]].c===cat).slice(0,6);
- return `<section class="nr" aria-label="주변 인기 장소"><h3 class="nr-h">지금 현재 위치 주변에서 이런 곳이 인기예요!</h3><p class="nr-s"><b>${esc(S.wr.n)}</b> 근처에서 영업 중인 장소예요.</p>
+ return `<section class="nr" aria-label="주변 인기 장소"><h3 class="nr-h">지금 내 주변의 인기 장소를 모아봤어요!</h3><p class="nr-s"><b>${esc(S.wr.n)}</b> 근처에서 영업 중인 장소예요.</p>
 ${l.length?`<div class="nr-chips" role="tablist" aria-label="종류"><button role="tab" class="mchip${cat==='all'?' on':''}" aria-selected="${cat==='all'}" data-ncat="all">전체 ${l.length}</button>${cats.map(c=>`<button role="tab" class="mchip${cat===c?' on':''}" aria-selected="${cat===c}" data-ncat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
 <div class="lcard nr-card">${!P.length?'<div class="nr-sk"></div>':pick.length?pick.map(x=>nrRow(x,w,true)).join('')+`<button class="nr-more" data-go="map">지도에서 ${l.length}곳 모두 보기 ${UI.chev}</button>`:'<p class="sub c nr-emp">지금 영업중이면서 대기시간 안에 다녀올 수 있는 곳이 없어요.</p>'}</div></section>`};
 
@@ -960,13 +964,13 @@ const descLine=p=>{if(SUMS[p.c+'|'+p.n])return SUMS[p.c+'|'+p.n];let d=String(p.
 const heart=k=>{const fv=S.favs.includes(k);return `<button class="hb ${fv?'on':''}" data-fav="${k}" aria-pressed="${fv}" aria-label="${esc(P[k].n)} 관심 공간 ${fv?'해제':'저장'}">${HI.heart(fv).replace(/width="20" height="20"/,'width="26" height="26"').replace('stroke-width="2"','stroke-width="1.8"')}</button>`};
 // v18 장소 행: [카테고리 색 원 아이콘] 이름 / 📍 도보 N분 • 거리 ........ ♡ [담기]
 const cic=c=>`<span class="cic" style="--c:${CC[c]||'#6B7A99'}">${ico(c)}</span>`;
-const row=k=>`<div data-row="${k}" class="lrw${S.focus===k?' f':''}"><div class="lr2"><button class="lrn" data-focus="${k}" aria-expanded="${S.focus===k}">${cic(P[k].c)}<span class="tx"><b>${esc(P[k].n)}</b><span class="sub">${UI.pin}도보 ${tt(k)}분<i aria-hidden="true">•</i>${distTxt(k)}</span></span></button>${heart(k)}${addBtn(k)}</div>${S.focus===k?dtl(k):''}</div>`;
+const row=k=>`<div data-row="${k}" class="lrw${S.focus===k?' f':''}"><div class="lr2"><button class="lrn" data-focus="${k}" aria-expanded="${S.focus===k}">${cic(P[k].c)}<span class="tx"><b>${esc(P[k].n)}</b><span class="sub">${UI.pin}도보 ${tt(k)}분<i aria-hidden="true">•</i>${distTxt(k)}</span></span></button>${heart(k)}${addBtn(k)}</div>${S.focus===k?dtl(k,{noRoute:true}):''}</div>`;
 const sheetList=()=>{
  if(!P.length)return `<div class="hint">${loadError?'데이터를 불러오지 못했어요.<br>로컬 서버(또는 GitHub Pages)에서 열어주세요.':'장소를 불러오는 중이에요…'}</div>`;
  const l=list();return l.length?`<div class="lcard">${l.map(row).join('')}</div>`:`<div class="hint">${S.cats.length==1&&S.cats[0]=='카페'&&!P.some(p=>p.c=='카페')?'카페 정보를 준비 중이에요.':'지도에 보이는 범위에 맞는 장소가 없어요.<br>지도를 축소하거나 필터를 바꿔보세요.'+(S.onow?'<br>영업 정보가 있는 장소만 표시돼요.':'')}</div>`};
 const cntTxt=()=>{const l=list();return `${l.length}곳 · 반경 ${radTxt()} 안 ${l.filter(inRad).length}곳`};
 // v18 지도 위 버튼: 확대/축소 · 웨이팅 장소로 · 코스 길찾기
-const mapCtl=()=>`<div class="mzoom" role="group" aria-label="지도 확대·축소"><button data-mzoom="-1" aria-label="지도 확대">${UI.plus}</button><button data-mzoom="1" aria-label="지도 축소">${UI.minus}</button></div><button class="mfab l" data-mme="1" aria-label="웨이팅 장소로 지도 이동">${UI.me}</button><button class="mfab r" data-mroute="1" aria-label="담은 코스 길찾기 (구글지도)">${UI.planeO}</button>`;
+const mapCtl=()=>`<div class="mzoom" role="group" aria-label="지도 확대·축소"><button data-mzoom="-1" aria-label="지도 확대">${UI.plus}</button><button data-mzoom="1" aria-label="지도 축소">${UI.minus}</button></div><button class="mfab l" data-mme="1" aria-label="웨이팅 장소로 지도 이동">${UI.me}</button>`;   // v2.0 구글지도 길찾기 버튼 없앰
 const refreshSearch=refreshMap;
 const cfm=()=>!S.sel.length?{t:'장소를 1곳 이상 담아주세요',d:true}:rem()<0?{t:`체류 시간을 줄여주세요 (${fm(-rem())} 초과)`,d:true}:{t:`코스 확인 (${S.sel.length}곳 · ${fm(total())}) →`,d:false};
 // 코스 수정 중인지 (저장된 코스를 불러와 고치는 중)
@@ -991,10 +995,10 @@ const isTheme=()=>S.i==='theme';
 const thRow=k=>`<div data-row="${k}" class="lrw${S.focus===k?' f':''}"><div class="lr2"><button class="lrn" data-focus="${k}" aria-expanded="${S.focus===k}">${cic(P[k].c)}<span class="tx"><b>${esc(P[k].n)}</b><span class="sub">${UI.pin}${esc(P[k].c)}${gu(P[k].addr)?'<i aria-hidden="true">•</i>'+esc(gu(P[k].addr)):''}</span></span></button><a class="hb mapb" href="${esc(kakaoLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(P[k].n)} 카카오맵 길찾기">${MAPI}</a>${heart(k)}</div>${S.focus===k?dtl(k):''}</div>`;
 // v21 주제 지도 행의 길찾기 = 하트 옆 지도 아이콘
 const MAPI='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4.5 3.5 6.6v13l5.5-2.1 6 2.1 5.5-2.1v-13L15 6.6z"/><path d="M9 4.5v13M15 6.6v13"/></svg>';
-const thSheet=()=>{if(!P.length)return `<div class="hint">장소를 불러오는 중이에요…</div>`;const l=thKeys(curTheme());return l.length?`<div class="lcard">${l.map(thRow).join('')}</div>`:'<div class="hint">이 주제의 장소를 아직 불러오지 못했어요.</div>'};
-function fitTheme(){if(!KM.map)return;const l=thKeys(curTheme());if(!l.length)return;const b=new kakao.maps.LatLngBounds();l.forEach(k=>b.extend(kLL(P[k].lat,P[k].lng)));KM.map.setBounds(b)}
+const thSheet=()=>{if(!P.length)return `<div class="hint">장소를 불러오는 중이에요…</div>`;const l=thShown();return l.length?`<div class="lcard">${l.map(thRow).join('')}</div>`:'<div class="hint">이 주제의 장소를 아직 불러오지 못했어요.</div>'};
+function fitTheme(){if(!KM.map)return;const l=thShown();if(!l.length)return;const b=new kakao.maps.LatLngBounds();l.forEach(k=>b.extend(kLL(P[k].lat,P[k].lng)));KM.map.setBounds(b)}
 const themeScr=()=>{const th=curTheme(),n=thKeys(th).length;
- return frameM(`${ttl(esc(th.t),'','',{back:backBtn('home','홈')})}<p class="th-sub">${esc(th.s)} · ${n}곳</p><div class="mapw"><div class="mapx" id="kmap"></div><div class="mzoom" role="group" aria-label="지도 확대·축소"><button data-mzoom="-1" aria-label="지도 확대">${UI.plus}</button><button data-mzoom="1" aria-label="지도 축소">${UI.minus}</button></div><button class="mfab l" data-mme="1" aria-label="이 주제의 장소 모두 보기">${UI.me}</button></div>`,
+ return frameM(`${ttl(esc(th.t),'','',{back:backBtn('home','홈')})}<p class="th-sub">${esc(th.s)} · ${n}곳</p>${thCats()}<div class="mapw"><div class="mapx" id="kmap"></div><div class="mzoom" role="group" aria-label="지도 확대·축소"><button data-mzoom="-1" aria-label="지도 확대">${UI.plus}</button><button data-mzoom="1" aria-label="지도 축소">${UI.minus}</button></div><button class="mfab l" data-mme="1" aria-label="이 주제의 장소 모두 보기">${UI.me}</button></div>`,
  `<div id="sheetlist">${thSheet()}</div>`,'')};
 
 /* ---------- 코스 확인 ---------- */
@@ -1380,7 +1384,7 @@ function signIn(id,via){
  try{if(S.lkeep)localStorage.setItem(AUTH,JSON.stringify(S.user));else localStorage.removeItem(AUTH)}catch(e){}
  if(!S.wr)loadWr(false);   // 로그아웃 전에 등록해 둔 웨이팅 정보 복원 (대기 완료 예정 시각 전까지)
  S.i=S.after&&S.after!='login'?S.after:'home';S.after=null;
- toast(`${id}님, 환영해요`);draw()}
+ draw()}   // v2.0 로그인 환영 알림 없음
 function signOut(){
  saveFavs();saveCourses();   // 마지막 상태를 계정 저장소에 남긴 뒤
  S.user=null;S.lid='';S.lpw='';clearAccount();cLast=JSON.stringify([]);   // 화면에서만 지움 (다시 로그인하면 그대로 나옴)
@@ -1503,6 +1507,7 @@ document.addEventListener('click',e=>{
   if(!navigator.geolocation){toast('이 브라우저에서는 위치를 지원하지 않아요');draw();return}
   navigator.geolocation.getCurrentPosition(p=>{S.picked=true;S.rest='웨이팅 중인 식당';S.swait=true;moveTo(p.coords.latitude,p.coords.longitude,true);draw()},()=>{toast('위치를 가져오지 못했어요. 지도를 눌러 직접 지정해주세요');draw()},{enableHighAccuracy:true,timeout:8000});
   return}
+ else if(has('thcat')){S.thcat=S.thcat===d.thcat?'':d.thcat;S.focus=null;KM.key=null}   // v2.0 주제 지도 종류 칩 (바뀐 핀에 맞춰 지도 범위 다시 맞춤)
  else if(has('cat')){S.cats=(!d.cat||(S.cats.length==1&&S.cats[0]==d.cat))?[]:[d.cat]}   // 서점 → 서점만 / 같은 칩 다시 누르면 전체
  else if(has('favgo')){S.rsheet=false;S.seg='f';S.i='my'}
  else if(has('fcat')){if(!d.fcat)S.fcats=[];else S.fcats=S.fcats.includes(d.fcat)?S.fcats.filter(x=>x!=d.fcat):[...S.fcats,d.fcat]}
@@ -1560,8 +1565,8 @@ document.addEventListener('click',e=>{
   else{navigator.geolocation.getCurrentPosition(p=>{S.locMode='geo';if(!S.picked&&!S.active){S.loc={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)};S.area=areaLabel(S.loc);GC.clear()}draw()},()=>{sung();toast('위치를 가져오지 못해 성수동 기준으로 보여드려요');draw()},{enableHighAccuracy:true,timeout:8000})}}
  else if(has('hth')){S.hth=d.hth}   // v1.0 홈 '취향대로 골라보기' 주제 칩
  else if(has('ncat')){S.ncat=d.ncat}   // v1.0 홈 주변 장소 종류 칩
- else if(has('theme')){S.theme=d.theme;S.focus=null;S.sheetX='c';S.top=0;S.i='theme'}   // v19 홈 '더보기' → 주제 지도
- else if(has('thp')){const[id,k]=d.thp.split(':');S.theme=id;S.focus=+k;S.sheetX='e';S.top=1;panNext=true;S.i='theme'}   // 홈 주제 카드 → 그 장소를 펼친 주제 지도
+ else if(has('theme')){S.thcat='';S.theme=d.theme;S.focus=null;S.sheetX='c';S.top=0;S.i='theme'}   // v19 홈 '더보기' → 주제 지도
+ else if(has('thp')){S.thcat='';const[id,k]=d.thp.split(':');S.theme=id;S.focus=+k;S.sheetX='e';S.top=1;panNext=true;S.i='theme'}   // 홈 주제 카드 → 그 장소를 펼친 주제 지도
  else if(has('shh')){if(e.detail===0)setSheet(S.sheetX==='e'?'c':'e');return}   // 키보드(Enter·Space)로 시트 전환 (마우스·터치는 pointerup에서 처리)
  else if(has('repick')){if(S.active)return;S.wsrch=true;S.wq='';S.sugg=[];S.sgst='';clearRes();draw();const i=document.getElementById('wq');if(i)i.focus();return}   // 선택한 장소 카드 → 그 자리에서 바로 검색
  else if(has('repickx')){S.wsrch=false;S.wq='';S.sugg=[];S.sgst='';clearRes();PL.seq++}   // 검색 취소 → 원래 선택한 장소
