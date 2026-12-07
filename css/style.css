@@ -1992,3 +1992,15 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .dn-sat button.dn-dn svg{transform:rotate(180deg)}
 .dn-sat button.on{border-color:var(--rb);background:#EEF2FD}
 .dn-sat button:focus-visible{outline:2px solid var(--rb);outline-offset:2px}
+
+/* 코스 시작 확인 시트 (이 코스로 시작할까요?) */
+.ask .rs-p{padding:10px 16px 20px}
+.ask-hd{display:block;width:40px;height:4px;margin:0 auto 18px;border-radius:99px;background:#DCE2F0}
+.ask .rs-p h3{margin:0 0 16px;padding:0 4px;font-size:20px;font-weight:800;letter-spacing:-.4px;color:var(--nv)}
+.ask-c2{margin:0 0 20px}
+.ask-h{display:flex;align-items:center;gap:8px}
+.ask-h .rh-h{flex:1;min-width:0;margin:0;justify-content:flex-start}
+.ask-sp{flex:none;padding:5px 10px;border-radius:99px;background:#E8EDFB;font-size:13px;font-weight:800;color:var(--rb);white-space:nowrap}
+.ask-sp.ng{background:#FFF1E6;color:var(--warn)}
+.ask-b{display:grid;grid-template-columns:1fr 96px;gap:10px}
+.ask-b .btn{min-height:52px;border-radius:99px;font-size:16px;font-weight:800}
