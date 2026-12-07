@@ -1942,3 +1942,10 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 .hx-rx svg{width:14px;height:14px}
 .hx-rx:active{color:var(--nv)}
 .hx-rc .hx-c:focus-visible,.hx-rx:focus-visible{outline:2px solid var(--rb);outline-offset:-2px;border-radius:99px}
+
+/* ===== v2.0 웨이팅 등록 시트: 장소를 고르면 '얼마나 기다려요?'가 시트를 늘리며 나타남 ===== */
+.rgs-tw.grow{animation:rgsGrow .32s ease-out both;overflow:hidden}
+@keyframes rgsGrow{from{max-height:0;opacity:0;transform:translateY(8px)}to{max-height:320px;opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rgs-tw.grow{animation:none}}
+.rgs-p .hx-cps{background:#fff;color:var(--nv);box-shadow:0 4px 14px rgba(31,45,91,.16)}
+.rgs-p .hx-cps svg{width:24px;height:24px}
