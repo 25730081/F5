@@ -1949,3 +1949,7 @@ a.rs-o{border-color:#AFC0F2;background:var(--lb)}
 @media (prefers-reduced-motion:reduce){.rgs-tw.grow{animation:none}}
 .rgs-p .hx-cps{background:#fff;color:var(--nv);box-shadow:0 4px 14px rgba(31,45,91,.16)}
 .rgs-p .hx-cps svg{width:24px;height:24px}
+
+/* ===== v2.1 진행 화면 오늘의 코스: 카드형 타임라인 · 지금 장소 강조 ===== */
+.pg-gt{margin-top:6px}
+.pg-gt .gt-card.gt-now{box-shadow:0 0 0 2px var(--pc),0 8px 20px rgba(31,45,91,.08)}
