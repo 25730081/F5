@@ -1303,7 +1303,8 @@ const mpSel=()=>{const ids=mpItems(),n=ids.filter(x=>S.mpick.includes(x)).length
  return ids.length?`<div class="mpl mpl-s"><span class="mpl-all">${mpBox(all,'전체 선택','data-mall="1"')}<span>전체 선택 <em>${n}/${ids.length}</em></span></span><button class="mpl-tr${n?' on':''}" data-mdel="1" ${n?'':'disabled'} aria-label="${n?`선택한 ${w} ${n}개 삭제`:`삭제할 ${w}를 선택하세요`}">${MPTR}${n?`<i>${n}</i>`:''}</button></div>`:''};
 const mpLine=left=>`${left?`<div class="mpl">${left}</div>`:''}${mpSel()}`;
 // 내 코스: 검색창 + 필터 버튼(코스 3개 이상일 때) · 아래 줄 '기간 · 정렬' + 선택
-const cTools=()=>{const big=S.courses.length>=3;
+const cTools=()=>{const big=true;   // v2.5 코스 수와 상관없이 검색바·필터 항상 보임
+
  return (big?`<div class="mps"><label class="mps-in">${UI.searchS}<span class="vh">코스 검색</span><input id="cq" type="search" placeholder="음식점·장소 이름으로 검색" value="${esc(S.cq)}" autocomplete="off"></label><button class="mps-fl${S.cdate!='all'||S.csort!='new'?' on':''}" data-cfo="1" aria-label="기간·정렬 필터">${MPFL}</button></div>`:'')
  +mpLine(big?`<span class="mpl-t">${lblOf(CPER,S.cdate)} · ${lblOf(CSO,S.csort)}</span>`:'')};   // v2.4 코스가 적어 필터가 없을 땐 '전체 n개' 줄 대신 '전체 선택 0/n'
 // 내 코스 카드: 진행 중 · 날짜 · 대기 / 제목 · 소요 시간 / 오른쪽 공유 / 노선도 막대
